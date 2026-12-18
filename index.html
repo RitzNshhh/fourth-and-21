@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;" />
+  <meta name="theme-color" content="#090D16" />
+  <title>4TH &amp; GOAL — NFL Stat-Cap Blackjack</title>
+  <meta name="description" content="Beat the Defense without busting the NFL stat cap. Hit for blind NFL player-seasons, Stand to flip the hole card, or Double Down for 2x stakes." />
+  <meta property="og:title" content="4TH &amp; GOAL — NFL Stat-Cap Blackjack" />
+  <meta property="og:description" content="Beat the Defense without busting the cap. Hit for blind NFL player-seasons, Stand to flip the hole card, or Double Down for 2x stakes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ritznshhh.github.io/fourth-and-goal-nfl/" />
+  <meta property="og:image" content="https://ritznshhh.github.io/fourth-and-goal-nfl/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="4TH &amp; GOAL — NFL Stat-Cap Blackjack" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://ritznshhh.github.io/fourth-and-goal-nfl/og-image.png" />
+  <meta name="twitter:title" content="4TH &amp; GOAL — NFL Stat-Cap Blackjack" />
+  <meta name="twitter:description" content="Beat the Defense without busting the NFL stat cap. Hit, Stand, or Double Down 2x." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090D16'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' transform='rotate(-32 32 32)' fill='%23A0522D' stroke='%23E8FF47' stroke-width='3'/%3E%3Cpath d='M25 27l14 10M29 24l-2 4M33 27l-2 4M37 30l-2 4' stroke='%23F8FAFC' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="wordmark" aria-label="4th and Goal">
+        <span class="wordmark-accent">4TH</span><span class="wordmark-main">&amp; GOAL</span>
+      </div>
+      <div class="top-controls">
+        <div class="mode-switch" role="tablist" aria-label="Game Mode">
+          <button id="btn-mode-daily" class="mode-btn active" role="tab" aria-selected="true">Daily</button>
+          <button id="btn-mode-endless" class="mode-btn" role="tab" aria-selected="false">Endless</button>
+        </div>
+        <button id="btn-hard" class="ctrl-pill mono" aria-pressed="false" title="Hard Mode: 97% BJ, Defense stands on 82%, +25 bonus">⚡</button>
+        <button id="btn-sound" class="ctrl-pill" aria-pressed="true" aria-label="Sound on" title="Toggle sound">🔊</button>
+        <button id="btn-help" class="ctrl-pill" aria-label="How to Play" title="How to Play">?</button>
+      </div>
+    </header>
+
+    <div id="cat-filter-bar" class="cat-filter-bar hidden" role="group" aria-label="Stat Category Filter">
+      <button class="filter-chip active mono" data-cat="all">ALL</button>
+      <button class="filter-chip mono" data-cat="rec_yds">REC YDS</button>
+      <button class="filter-chip mono" data-cat="rush_yds">RUSH YDS</button>
+      <button class="filter-chip mono" data-cat="pass_yds">PASS YDS</button>
+      <button class="filter-chip mono" data-cat="pass_td">PASS TD</button>
+      <button class="filter-chip mono" data-cat="rec">REC</button>
+      <button class="filter-chip mono" data-cat="rush_td">RUSH TD</button>
+    </div>
+
+    <main id="game-main" class="game-main">
+      <div id="cap-strip" class="cap-strip">
+        <div class="cap-strip-top">
+          <div class="cap-left">
+            <span id="cat-pill" class="cat-pill mono">RECEIVING YARDS</span>
+            <span id="hand-badge" class="hand-badge mono">HAND 1/3</span>
+          </div>
+          <div class="cap-right mono">
+            <span id="streak-chip" class="streak-chip" title="Streak">🔥 0</span>
+            <span id="cap-readout" class="cap-readout">CAP 4,800</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="felt-table" class="felt-table" aria-live="polite">
+        <div class="hand-zone defense-zone">
+          <div class="zone-header">
+            <span class="zone-title mono">DEFENSE · <span id="def-rule-label">STANDS 78%</span></span>
+            <span id="def-score-pill" class="score-pill mono">0 + ?</span>
+          </div>
+          <div id="def-cards" class="cards-row" aria-label="Defense cards"></div>
+        </div>
+
+        <div class="center-band">
+          <div class="line21-pill">
+            <div class="line21-top mono">
+              <span class="line21-title">THE 21 LINE</span>
+              <span id="line21-helper" class="line21-helper">0 / 4,800 (0%)</span>
+            </div>
+            <div class="line21-bar">
+              <div id="line21-bj" class="line21-bj"></div>
+              <div class="line21-bust"></div>
+              <div id="line21-fill" class="line21-fill"></div>
+              <div id="line21-def-tick" class="line21-def-tick" title="Defense visible total"></div>
+            </div>
+            <div class="line21-ticks mono">
+              <span>0%</span>
+              <span id="tick-stand">DEF 78%</span>
+              <span id="tick-bj" class="t-bj">95% BJ</span>
+              <span class="t-bust">100%</span>
+            </div>
+          </div>
+
+          <div class="table-arc">
+            <span id="arc-text" class="arc-text mono">DEFENSE STANDS ON 78% · HIT OR STAND · OVER CAP = BUST</span>
+          </div>
+
+          <div id="outcome-stamp" class="outcome-stamp hidden"></div>
+        </div>
+
+        <div class="hand-zone player-zone">
+          <div class="zone-header">
+            <span class="zone-title mono">YOUR HAND <span id="double-tag" class="double-tag hidden">2× DOUBLE</span></span>
+            <span id="player-score-pill" class="score-pill player-pill mono">0 / 4,800</span>
+          </div>
+          <div id="player-cards" class="cards-row" aria-label="Your cards"></div>
+        </div>
+
+        <div id="scout-tray" class="scout-tray hidden" role="region" aria-label="Blind Scout Pick">
+          <div class="scout-head">
+            <span id="scout-title" class="scout-title mono">SCOUT PICK · TAP 1 BLIND CARD</span>
+            <button id="btn-cancel-scout" class="scout-cancel mono" type="button">✕ BACK</button>
+          </div>
+          <div id="scout-cards" class="scout-cards"></div>
+        </div>
+      </section>
+
+      <div id="action-rail" class="action-rail">
+        <button id="btn-hit" class="btn-act btn-hit" type="button">
+          <span class="act-label">HIT</span>
+          <span class="act-sub mono">BLIND PICK</span>
+        </button>
+        <button id="btn-stand" class="btn-act btn-stand" type="button">
+          <span class="act-label">STAND</span>
+          <span class="act-sub mono">FLIP DEF</span>
+        </button>
+        <button id="btn-double" class="btn-act btn-double" type="button">
+          <span class="act-label">DOUBLE</span>
+          <span class="act-sub mono">2× · 1 CARD</span>
+        </button>
+      </div>
+
+      <div id="next-bar" class="next-bar hidden">
+        <button id="btn-next-hand" class="btn-next-wide" type="button">NEXT HAND →</button>
+      </div>
+
+      <section id="summary-card" class="summary-card hidden">
+        <div class="summary-head">
+          <div id="summary-kicker" class="summary-kicker mono">DAILY 3-HAND FINAL</div>
+          <div id="summary-score" class="summary-score">3/3 HANDS · +450 PTS</div>
+          <div id="summary-sub" class="summary-sub">🔥 Daily Streak: 1</div>
+        </div>
+        <div id="summary-hands" class="summary-hands"></div>
+        <div class="summary-actions">
+          <button id="btn-share" class="btn-share" type="button">SHARE SCORE FOR X</button>
+          <button id="btn-play-endless" class="btn-secondary-wide" type="button">PLAY ENDLESS TABLE →</button>
+        </div>
+        <div id="next-daily-timer" class="next-daily-timer mono hidden"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer mono">
+      <span>177 VERIFIED NFL SEASONS (1984–2025)</span>
+      <span>·</span>
+      <span>ESPN &amp; PRO-FOOTBALL-REFERENCE</span>
+    </footer>
+  </div>
+
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="help-title">HOW TO PLAY</h2>
+        <button id="btn-close-help" class="ctrl-pill" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Classic Blackjack with real NFL stats. Beat the <strong>Defense</strong> without going over the Stat Cap ("The 21 Line").</p>
+        <ul class="rules-list">
+          <li><strong>The Deal:</strong> You get 2 face-up NFL player-seasons. Defense gets 1 face-up + 1 hidden <strong>Hole Card</strong>.</li>
+          <li><strong>HIT:</strong> Pick 1 of 2 <strong>blind</strong> NFL player-seasons (Name, Team, Year — stat hidden!). Unpicked card flashes what you dodged.</li>
+          <li><strong>STAND:</strong> Lock your hand. Defense flips its Hole Card and draws until <strong id="help-stand-pct">78%</strong>+ of Cap (or busts!).</li>
+          <li><strong>DOUBLE (2×):</strong> On your opening 2 cards, double stakes for 1 final blind card and auto-Stand.</li>
+        </ul>
+        <div class="scoring-grid mono">
+          <div class="sc-row"><span id="sc-bj-range" class="sc-badge bj">95–100%</span><span>BLACKJACK · <strong id="sc-bj-pts">+150</strong> (2× +300)</span></div>
+          <div class="sc-row"><span class="sc-badge win">BEAT DEF</span><span>WIN HAND · <strong id="sc-win-pts">+100</strong> (2× +200)</span></div>
+          <div class="sc-row"><span class="sc-badge push">TIE DEF</span><span>PUSH · <strong>0 PTS</strong></span></div>
+          <div class="sc-row"><span class="sc-badge bust">&gt; 100%</span><span>BUST · <strong>0 PTS</strong></span></div>
+        </div>
+        <button id="btn-start-playing" class="btn-next-wide" type="button">DEAL ME IN 🃏</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
