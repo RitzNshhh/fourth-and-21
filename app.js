@@ -1519,7 +1519,7 @@
     if (location.hostname === "ritznshhh.github.io") {
       const px = new Image();
       px.referrerPolicy = "no-referrer";
-      px.src = "https://countapi.mileshilliard.com/api/v1/hit/ritznshhh_fourth-and-21_pageloads";
+      px.src = "https://countapi.mileshilliard.com/api/v1/hit/ritznshhh_fourth-and-21_pageloads/shield";
     }
   } catch (e) { /* tracking must never affect the game */ }
 
