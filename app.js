@@ -1,11 +1,11 @@
-// 4TH & GOAL v4 — Literal-21 NFL Blackjack Engine
+// 4TH & 21 v4 — Literal-21 NFL Blackjack Engine
 (function () {
   "use strict";
 
   const RAW = window.FOURTH_AND_GOAL_DATA || {};
   const TARGET = 21;
   const STORAGE_KEY = "fag_v4_state";
-  const LIVE_URL = "https://ritznshhh.github.io/fourth-and-goal-nfl/";
+  const LIVE_URL = "https://ritznshhh.github.io/fourth-and-21/";
   const DAILY_HANDS = 3;
 
   const CATEGORY_META = {
@@ -300,7 +300,7 @@
 
     const back = document.createElement("div");
     back.className = "card-face card-back";
-    const emb = document.createElement("div"); emb.className = "back-emblem"; emb.textContent = "4G";
+    const emb = document.createElement("div"); emb.className = "back-emblem"; emb.textContent = "4&21";
     const bs = document.createElement("div"); bs.className = "back-sub mono"; bs.textContent = "HOLE CARD";
     back.appendChild(emb); back.appendChild(bs);
 
@@ -765,7 +765,8 @@
     if (o === "blackjack") return "⭐ BJ";
     if (o === "win") return "✅";
     if (o === "push") return "🤝";
-    return "💥";
+    if (o === "bust") return "💥";
+    return "❌";
   }
   function handCardsEmoji(h) {
     const n = Math.max(2, safeNum(h.cardsCount, 2));
@@ -783,7 +784,7 @@
     const streak = daily ? safeNum(persisted.dailyStreak, 1) : safeNum(persisted.endlessBestStreak, 0);
 
     const lines = [
-      "🃏 4TH & GOAL · " + formatShortDate(session.dateKey || getTodayKey()) + (daily ? "" : " · Endless"),
+      "🃏 4TH & 21 · " + formatShortDate(session.dateKey || getTodayKey()) + (daily ? "" : " · Endless"),
       "🏆 " + wins + "/" + hands.length + " Hands · +" + fmtNum(pts) + " pts · 🔥 " + (daily ? "Streak " : "Best ") + streak + (anyHard ? " · ⚡ HARD" : ""),
       ""
     ];

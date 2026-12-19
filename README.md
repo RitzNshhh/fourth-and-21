@@ -1,8 +1,8 @@
-# 4TH & GOAL — Hit 21 with Real NFL Stats
+# 4TH & 21 — Hit 21 with Real NFL Stats
 
 Literal-21 NFL Blackjack. Get closer to **21** than the Defense without going over.
 
-**Play:** https://ritznshhh.github.io/fourth-and-goal-nfl/
+**Play:** https://ritznshhh.github.io/fourth-and-21/
 
 ## How to play
 

@@ -1,4 +1,4 @@
-// 4TH & GOAL — Literal-21 Verified NFL Dataset (v21-v1)
+// 4TH & 21 — Literal-21 Verified NFL Dataset (v21-v1)
 // 100% verified from nflverse (1999-2025 regular-season player stats & games.csv)
 // and Pro-Football-Reference (nflverse draft_picks.csv) cross-checked with Wikipedia.
 window.FOURTH_AND_GOAL_DATA = {

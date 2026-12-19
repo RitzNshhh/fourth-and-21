@@ -451,3 +451,7 @@ html, body {
   .cards-row.compact-5 .bj-card { width: 56px; }
   .cards-row.compact-5 .bj-card + .bj-card { margin-left: 2px; }
 }
+
+/* 4TH & 21 rebrand */
+.back-emblem { font-size: 25px; letter-spacing: -0.01em; }
+.modal-card { max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
