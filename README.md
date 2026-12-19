@@ -42,23 +42,32 @@ Real Blackjack to 21 against the Defense with the mixed-stat deck.
 
 The shoe holds the **180 verified era-balanced cards worth 2–11** and is shuffled with an unbiased Fisher-Yates shuffle (`Math.random()`), then dealt straight off the top to both you and the Defense. Nothing is cherry-picked. The only guard: an 11 + 11 opening pair (the only possible 2-card bust) swaps its second card with the next non-11 card in the shoe, so no opening hand ever busts.
 
-## 🎨 Shop (cosmetics only)
+## 🎨 Shop: two currencies (cosmetics only)
 
-Both modes add points to a shared points bank saved in your browser:
+Balances are saved in your browser. Existing single-currency points carry over as 🪙 Chips.
 
-| Daily 21 result | Points |
+**🪙 Chips** buy Table Themes & Card Backs only.
+
+| Source | Chips |
 | --- | --- |
-| Perfect 21 | +300 |
-| 20 | +200 |
-| 19 | +150 |
-| 17–18 | +100 |
-| 16 or less | +50 |
-| Bust | 0 |
+| Blackjack win | +100 🪙 |
+| Blackjack (21) | +150 🪙 |
+| Double | 2× |
+| Hard Mode win bonus | +25 🪙 |
+| Daily 21: Perfect 21 | +100 🪙 |
+| Daily 21: 18–20 | +75 🪙 |
+| Daily 21: 17 or less, or Bust | +50 🪙 |
 
-Blackjack: Win +100, Blackjack +150, doubled on a Double, +25 bonus on Hard Mode wins.
+**🏆 Trophies** are earned only in Daily 21 and buy Rank Badges only. Blackjack never awards Trophies.
 
-- **Table Themes & Card Backs:** Classic Turf (free), Championship Gold (400), Midnight Velvet (500), Ice Frost (600), Crimson Casino (750), plus NFL Team Palettes for all 32 teams (300 each).
-- **Rank Badges:** ROOKIE (free) → STARTER (300) → PRO BOWLER (750) → ALL-PRO (1,500) → HALL OF FAMER (3,000) → GOAT (5,000). Your equipped badge shows in the header and on your Daily 21 share.
+| Daily 21 result | Trophies |
+| --- | --- |
+| Perfect 21 | +3 🏆 |
+| 18–20 | +2 🏆 |
+| 17 or less, or Bust (played) | +1 🏆 |
+
+- **Table Themes & Card Backs (🪙):** Classic Turf (free), Championship Gold (400 🪙), Midnight Velvet (500 🪙), Ice Frost (600 🪙), Crimson Casino (750 🪙), plus NFL Team Palettes for all 32 teams (300 🪙 each).
+- **Rank Badges (🏆):** ROOKIE (free) → STARTER (5 🏆) → PRO BOWLER (15 🏆) → ALL-PRO (35 🏆) → HALL OF FAMER (75 🏆) → GOAT (150 🏆). Your equipped badge shows in the header and on your Daily 21 share.
 
 ## Dataset
 

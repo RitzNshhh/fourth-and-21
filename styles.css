@@ -1092,3 +1092,23 @@ html, body {
 @media (max-width: 420px) { .arc-text { font-size: 8px; letter-spacing: 0.03em; } }
 @media (max-width: 340px) { .arc-text { font-size: 7.2px; letter-spacing: 0.01em; } }
 .arc-text { color: rgba(226, 232, 240, 0.6); }
+
+/* Two-currency header + shop balances */
+.shop-pill { gap: 5px; }
+.shop-pill .cur { display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; white-space: nowrap; line-height: 1; }
+.shop-pill .cur-chips { color: var(--accent-firstdown); }
+.shop-pill .cur-trophies { color: #F5C542; }
+.shop-head-right { display: flex; align-items: center; gap: 6px; }
+.shop-balance { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.shop-balance-trophies { color: #F5C542; }
+@media (max-width: 400px) {
+  .shop-pill { gap: 4px; padding: 0 5px; }
+  .shop-pill .cur { font-size: 9.5px; }
+}
+
+/* Two-currency: keep wordmark on one line when the Blackjack Hard toggle is shown */
+.wordmark { white-space: nowrap; }
+@media (max-width: 400px) {
+  .shop-pill { flex-direction: column; gap: 1px; justify-content: center; padding: 2px 6px; }
+  .shop-pill .cur { font-size: 9px; }
+}

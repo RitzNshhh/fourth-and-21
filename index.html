@@ -40,7 +40,7 @@
           <button id="btn-tab-bj" class="mode-btn" role="tab" aria-selected="false">BLACKJACK</button>
         </div>
         <button id="btn-hard" class="ctrl-pill mono hidden" aria-pressed="false" title="Hard Mode: Defense stands on 18, +25 bonus">⚡</button>
-        <button id="btn-shop" class="ctrl-pill shop-pill" aria-label="Shop" title="Shop: themes, card backs &amp; rank badges"><span aria-hidden="true">🎨</span><span id="shop-bank" class="shop-bank mono">0</span></button>
+        <button id="btn-shop" class="ctrl-pill shop-pill" aria-label="Shop" title="Shop: 🪙 Chips for themes &amp; card backs · 🏆 Trophies for rank badges"><span class="cur mono cur-chips" title="Chips (themes &amp; card backs)"><span aria-hidden="true">🪙</span><span id="shop-bank">0</span></span><span class="cur mono cur-trophies" title="Trophies (rank badges, Daily 21 only)"><span aria-hidden="true">🏆</span><span id="hdr-trophies">0</span></span></button>
         <button id="btn-sound" class="ctrl-pill" aria-pressed="true" aria-label="Sound on" title="Toggle sound">🔊</button>
         <button id="btn-help" class="ctrl-pill" aria-label="How to Play" title="How to Play">?</button>
       </div>
@@ -205,7 +205,7 @@
           <li><strong>📅 DAILY 21:</strong> Draft 3 of 8 NFL cards. Hit 21 without busting.</li>
           <li><strong>🃏 BLACKJACK:</strong> Beat the Defense to 21. HIT, STAND, or DOUBLE. Over 21 busts.</li>
           <li><strong>⚡ HARD:</strong> Defense stands on 18 · +25 bonus on wins.</li>
-          <li><strong>🎨 SHOP:</strong> Earn points in both modes, unlock themes &amp; rank badges.</li>
+          <li><strong>🎨 SHOP:</strong> 🪙 Chips buy themes · 🏆 Daily Trophies buy rank badges.</li>
         </ul>
         <button id="btn-start-playing" class="btn-next-wide" type="button">LET'S GO 🃏</button>
       </div>
@@ -218,7 +218,7 @@
       <div class="modal-head">
         <h2 id="shop-title">🎨 SHOP</h2>
         <div class="shop-head-right">
-          <span class="shop-balance mono" title="Spendable points"><span aria-hidden="true">💰</span> <strong id="shop-balance">0</strong> PTS</span>
+          <span class="shop-balance mono" title="Chips: buy Table Themes &amp; Card Backs"><span aria-hidden="true">🪙</span> <strong id="shop-balance">0</strong></span><span class="shop-balance mono shop-balance-trophies" title="Trophies: buy Rank Badges (earned only in Daily 21)"><span aria-hidden="true">🏆</span> <strong id="shop-trophies">0</strong></span>
           <button id="btn-close-shop" class="ctrl-pill" type="button" aria-label="Close Shop">✕</button>
         </div>
       </div>
@@ -226,11 +226,11 @@
         <button id="shop-tab-themes" class="shop-tab mono active" role="tab" aria-selected="true" type="button">TABLE THEMES &amp; CARD BACKS</button>
         <button id="shop-tab-badges" class="shop-tab mono" role="tab" aria-selected="false" type="button">RANK BADGES</button>
       </div>
-      <p class="shop-earn mono">EARN: DAILY 21 PERFECT +300 · 20 +200 · 19 +150 · 17–18 +100 · ≤16 +50 · BLACKJACK WIN +100 · BJ +150 · 2× DOUBLE · +25 HARD</p>
+      <p class="shop-earn mono">🪙 CHIPS: THEMES · BLACKJACK WIN +100 · BJ +150 · 2× DOUBLE · +25 HARD · DAILY +100/+75/+50<br />🏆 TROPHIES: RANK BADGES · DAILY 21 ONLY · PERFECT +3 · 18–20 +2 · PLAYED +1</p>
       <div id="shop-themes" class="shop-section" role="tabpanel">
         <div class="shop-sub mono">CORE THEMES</div>
         <div id="shop-core-grid" class="shop-grid"></div>
-        <div class="shop-sub mono">NFL TEAM PALETTES · 300 PTS EACH</div>
+        <div class="shop-sub mono">NFL TEAM PALETTES · 300 🪙 EACH</div>
         <div id="shop-team-grid" class="shop-grid shop-grid-teams"></div>
       </div>
       <div id="shop-badges" class="shop-section hidden" role="tabpanel">

@@ -227,7 +227,7 @@
     btnShareX: $("btn-share-x"), btnD21Copy: $("btn-d21-copy"), d21StreakLine: $("d21-streak-line"), d21Timer: $("d21-timer"), btnD21Bj: $("btn-d21-bj"),
     d21Intro: $("d21-intro"),
     btnSound: $("btn-sound"), btnHelp: $("btn-help"), helpModal: $("help-modal"),
-    btnShop: $("btn-shop"), shopBank: $("shop-bank"), rankPill: $("rank-pill"), shopModal: $("shop-modal"),
+    btnShop: $("btn-shop"), shopBank: $("shop-bank"), hdrTrophies: $("hdr-trophies"), shopTrophies: $("shop-trophies"), rankPill: $("rank-pill"), shopModal: $("shop-modal"),
     btnCloseShop: $("btn-close-shop"), shopBalance: $("shop-balance"), shopTabThemes: $("shop-tab-themes"),
     shopTabBadges: $("shop-tab-badges"), shopThemes: $("shop-themes"), shopBadges: $("shop-badges"),
     shopCoreGrid: $("shop-core-grid"), shopTeamGrid: $("shop-team-grid"), shopBadgeGrid: $("shop-badge-grid"), shopMsg: $("shop-msg"),
@@ -719,7 +719,7 @@
     }
     persisted.bjPts = safeNum(persisted.bjPts, 0) + safeNum(res.pts, 0);
     saveState(persisted);
-    awardPoints(res.pts);
+    awardChips(res.pts); // Blackjack never awards Trophies
     updateStreakChip();
   }
 
@@ -935,11 +935,11 @@
         else persisted.d21Streak = 1;
         persisted.d21LastDate = today;
         persisted.d21Results[today] = { picks: d21.picks.slice() };
-        d21.earned = d21Points(ev);
+        d21.earned = { chips: d21Chips(ev), trophies: d21Trophies(ev) };
       }
       delete persisted.d21Progress[today];
       saveState(persisted);
-      if (d21.earned) { awardPoints(d21.earned); d21.earned = 0; }
+      if (d21.earned) { awardChips(d21.earned.chips); awardTrophies(d21.earned.trophies); d21.earned = null; }
       setTimeout(function () { Sound.play(ev.bust ? "bust" : ev.perfect ? "blackjack" : "win"); }, 350);
     } else {
       persisted.d21Progress[d21.dateKey] = d21.picks.slice();
@@ -991,11 +991,11 @@
   const TEAM_THEME_IDS = Object.keys(RAW.teamColors || {}).filter(function (t) { return /^[A-Z]{2,3}$/.test(t); }).sort();
   const BADGES = [
     { id: "rookie", name: "ROOKIE", cost: 0 },
-    { id: "starter", name: "STARTER", cost: 300 },
-    { id: "probowler", name: "PRO BOWLER", cost: 750 },
-    { id: "allpro", name: "ALL-PRO", cost: 1500 },
-    { id: "hof", name: "HALL OF FAMER", cost: 3000 },
-    { id: "goat", name: "GOAT", cost: 5000 }
+    { id: "starter", name: "STARTER", cost: 5 },
+    { id: "probowler", name: "PRO BOWLER", cost: 15 },
+    { id: "allpro", name: "ALL-PRO", cost: 35 },
+    { id: "hof", name: "HALL OF FAMER", cost: 75 },
+    { id: "goat", name: "GOAT", cost: 150 }
   ];
   function themeKey(id) { return "theme:" + id; }
   function badgeKey(id) { return "badge:" + id; }
@@ -1010,11 +1010,14 @@
 
   // Shop fields live in the same v6 state object; numeric fields coerced.
   function loadShopState() {
-    const out = { bank: 0, owned: ["theme:classic", "badge:rookie"], theme: "classic", badge: "rookie" };
+    const out = { chips: 0, trophies: 0, owned: ["theme:classic", "badge:rookie"], theme: "classic", badge: "rookie" };
     try {
       const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (!p || typeof p !== "object") return out;
-      out.bank = Math.max(0, Math.floor(safeNum(p.bank, 0)));
+      // Two-currency migration: legacy single-currency "bank" becomes Chips; Trophies start at 0 unless saved.
+      const legacyBank = Math.max(0, Math.floor(safeNum(p.bank, 0)));
+      out.chips = p.chips === undefined || p.chips === null ? legacyBank : Math.max(0, Math.floor(safeNum(p.chips, legacyBank)));
+      out.trophies = Math.max(0, Math.floor(safeNum(p.trophies, 0)));
       if (Array.isArray(p.owned)) p.owned.forEach(function (k) {
         if (typeof k === "string" && out.owned.indexOf(k) < 0 && ((k.indexOf("theme:") === 0 && isThemeId(k.slice(6))) || (k.indexOf("badge:") === 0 && isBadgeId(k.slice(6))))) out.owned.push(k);
       });
@@ -1026,9 +1029,17 @@
   const shop = loadShopState();
   const _saveState = saveState;
   saveState = function (st) {
-    st.bank = shop.bank; st.owned = shop.owned; st.theme = shop.theme; st.badge = shop.badge;
+    st.chips = shop.chips; st.trophies = shop.trophies; delete st.bank; st.owned = shop.owned; st.theme = shop.theme; st.badge = shop.badge;
     _saveState(st);
   };
+  // Persist a migrated legacy save right away (bank -> chips, trophies 0) so the old field is gone even before the next action.
+  try {
+    const rawLegacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (rawLegacy && typeof rawLegacy === "object" && ("bank" in rawLegacy || rawLegacy.chips === undefined || rawLegacy.trophies === undefined)) {
+      persisted.chips = shop.chips; persisted.trophies = shop.trophies; delete persisted.bank;
+      saveState(persisted);
+    }
+  } catch (_) {}
 
   function badgeName(id) { const b = BADGES.find(function (x) { return x.id === id; }); return b ? b.name : "ROOKIE"; }
 
@@ -1036,26 +1047,42 @@
     document.documentElement.setAttribute("data-theme", shop.theme);
     el.rankPill.textContent = badgeName(shop.badge);
     el.rankPill.className = "rank-pill mono rank-" + shop.badge;
-    const bank = fmtNum(shop.bank);
-    el.shopBank.textContent = bank;
-    el.shopBalance.textContent = bank;
+    const chips = fmtNum(shop.chips), trophies = fmtNum(shop.trophies);
+    el.shopBank.textContent = chips;
+    el.shopBalance.textContent = chips;
+    el.hdrTrophies.textContent = trophies;
+    el.shopTrophies.textContent = trophies;
+    el.btnShop.setAttribute("aria-label", "Shop: " + chips + " Chips, " + trophies + " Trophies");
   }
 
-  function awardPoints(n) {
+  // Chips (coin) come from Blackjack + a Daily 21 bonus and buy Table Themes & Card Backs only.
+  function awardChips(n) {
     n = Math.max(0, Math.floor(safeNum(n, 0)));
     if (!n) return;
-    shop.bank += n;
+    shop.chips += n;
+    saveState(persisted);
+    applyCosmetics();
+  }
+  // Trophies come ONLY from Daily 21 and buy Rank Badges only.
+  function awardTrophies(n) {
+    n = Math.max(0, Math.floor(safeNum(n, 0)));
+    if (!n) return;
+    shop.trophies += n;
     saveState(persisted);
     applyCosmetics();
   }
 
-  function d21Points(ev) {
-    if (ev.bust) return 0;
-    if (ev.total === 21) return 300;
-    if (ev.total === 20) return 200;
-    if (ev.total === 19) return 150;
-    if (ev.total >= 17) return 100;
+  function d21Chips(ev) {
+    if (ev.bust) return 50;
+    if (ev.total === 21) return 100;
+    if (ev.total >= 18) return 75;
     return 50;
+  }
+  function d21Trophies(ev) {
+    if (ev.bust) return 1;
+    if (ev.total === 21) return 3;
+    if (ev.total >= 18) return 2;
+    return 1;
   }
 
   let shopSection = "themes";
@@ -1092,9 +1119,10 @@
     if (opts.equipped) { btn.textContent = "✓ EQUIPPED"; btn.disabled = true; btn.classList.add("is-equipped"); }
     else if (opts.owned) { btn.textContent = "EQUIP"; btn.classList.add("is-owned"); }
     else {
-      btn.textContent = "🔒 " + fmtNum(opts.cost) + " PTS";
+      btn.textContent = "🔒 " + fmtNum(opts.cost) + (opts.kind === "theme" ? " 🪙" : " 🏆");
       btn.classList.add("is-locked");
-      if (shop.bank < opts.cost) btn.classList.add("cant-afford");
+      const bal = opts.kind === "theme" ? shop.chips : shop.trophies;
+      if (bal < opts.cost) btn.classList.add("cant-afford");
     }
     btn.addEventListener("click", function () { onShopAction(opts.kind, opts.id); });
     card.appendChild(btn);
@@ -1135,8 +1163,13 @@
       const cost = kind === "theme"
         ? (id.indexOf("team-") === 0 ? TEAM_THEME_COST : (CORE_THEMES.find(function (t) { return t.id === id; }) || { cost: Infinity }).cost)
         : (BADGES.find(function (b) { return b.id === id; }) || { cost: Infinity }).cost;
-      if (shop.bank < cost) { shopMsg("Need " + fmtNum(cost - shop.bank) + " more pts for " + name + ".", true); return; }
-      shop.bank -= cost;
+      if (kind === "theme") {
+        if (shop.chips < cost) { shopMsg("Need " + fmtNum(cost - shop.chips) + " more 🪙 Chips for " + name + ".", true); return; }
+        shop.chips -= cost;
+      } else {
+        if (shop.trophies < cost) { shopMsg("Need " + fmtNum(cost - shop.trophies) + " more 🏆 Trophies for " + name + ". Trophies come only from Daily 21.", true); return; }
+        shop.trophies -= cost;
+      }
       shop.owned.push(key);
       if (kind === "theme") shop.theme = id; else shop.badge = id;
       shopMsg("Unlocked & equipped " + name + "!");
