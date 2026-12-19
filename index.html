@@ -62,7 +62,7 @@
       </div>
 
       <section class="felt-table d21-felt" aria-live="polite">
-        <div class="d21-intro mono" id="d21-intro">DRAFT 3 STARTERS · BENCH THE OTHER 5 · GET AS CLOSE TO 21 AS YOU CAN</div>
+        <div class="d21-intro mono" id="d21-intro">DRAFT 3 OF 8 NFL CARDS. HIT 21 WITHOUT BUSTING.</div>
         <div id="d21-grid" class="d21-grid" aria-label="Daily 21 cards"></div>
 
         <div class="line21-pill d21-meter">
@@ -84,7 +84,10 @@
         <div id="d21-result" class="d21-result hidden">
           <div id="d21-stamp" class="outcome-stamp"></div>
           <div id="d21-combo-note" class="d21-combo-note mono"></div>
-          <button id="btn-d21-share" class="btn-share" type="button">SHARE RESULT FOR X</button>
+          <div class="d21-share-row">
+            <a id="btn-share-x" class="btn-share" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">SHARE ON X</a>
+            <button id="btn-d21-copy" class="btn-copy-share" type="button">Copy</button>
+          </div>
           <div class="d21-foot mono">
             <span id="d21-streak-line">🔥 Daily Streak: 0</span>
             <span id="d21-timer"></span>
@@ -198,23 +201,12 @@
         <button id="btn-close-help" class="ctrl-pill" type="button" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-        <p class="modal-lead"><strong>Mixed Deck:</strong> every card comes from <strong>180 verified era-balanced NFL stat cards worth 2–11</strong>, mixing all 5 stats: <span class="stat-badge mono stat-rush_td"><span class="sb-full">RUSH TDs</span></span> <span class="stat-badge mono stat-rec_td"><span class="sb-full">REC TDs</span></span> <span class="stat-badge mono stat-sacks"><span class="sb-full">SACKS</span></span> <span class="stat-badge mono stat-team_wins"><span class="sb-full">TEAM WINS</span></span> <span class="stat-badge mono stat-pro_bowls"><span class="sb-full">PRO BOWLS</span></span>. The badge on each card tells you which stat it is.</p>
-        <p class="modal-lead"><strong>📅 DAILY 21:</strong> the same 8 blind cards for everyone, every day. Tap to draft <strong>3 Starters</strong> and bench the other 5. Each tap flips that card to reveal its stat. Get as close to <strong>21</strong> as you can: <strong>exact 21 = PERFECT 21</strong>, <strong>22+ = Bust</strong>. Every puzzle has at least one Perfect 21 combo, revealed with a <strong>★ 21 COMBO</strong> highlight at the end. Share a spoiler-free grid!</p>
-        <p class="modal-lead"><strong>🃏 BLACKJACK (Endless):</strong> real Blackjack to 21 against the Defense. <strong>21 = Blackjack · 22+ = Bust.</strong></p>
-        <ul class="rules-list">
-          <li><strong>The Deal:</strong> You get 2 face-up NFL stat cards. Defense gets 1 face-up card + 1 hidden <strong>Hole Card</strong>. Open with exactly 21 and it's a <strong>Natural Blackjack</strong>.</li>
-          <li><strong>HIT:</strong> Pick 1 of 2 <strong>blind</strong> cards (the number is hidden). The card you didn't pick reveals what you dodged. Hit exactly 21 and you auto-Stand.</li>
-          <li><strong>STAND:</strong> Lock your hand. Defense flips its Hole Card and draws until <strong id="help-stand">17</strong>+ (or busts at 22+).</li>
-          <li><strong>DOUBLE (2×):</strong> On your opening 2 cards, double your stakes for 1 final blind card, then auto-Stand.</li>
-          <li><strong>⚡ HARD:</strong> Defense stands on <strong>18</strong> instead of 17, and every win or Blackjack earns a <strong>+25 bonus</strong>.</li>
-          <li><strong>Fair deck:</strong> a shuffled mixed shoe dealt straight off the top. Only an 11 + 11 opening pair is swapped, so no opening hand busts.</li>
+        <ul class="rules-list quick-rules">
+          <li><strong>📅 DAILY 21:</strong> Draft 3 of 8 NFL cards. Hit 21 without busting.</li>
+          <li><strong>🃏 BLACKJACK:</strong> Beat the Defense to 21. HIT, STAND, or DOUBLE. Over 21 busts.</li>
+          <li><strong>⚡ HARD:</strong> Defense stands on 18 · +25 bonus on wins.</li>
+          <li><strong>🎨 SHOP:</strong> Earn points in both modes, unlock themes &amp; rank badges.</li>
         </ul>
-        <div class="scoring-grid mono">
-          <div class="sc-row"><span class="sc-badge bj">21</span><span>BLACKJACK · <strong id="sc-bj-pts">+150</strong> (2× +300)</span></div>
-          <div class="sc-row"><span class="sc-badge win">BEAT DEF</span><span>WIN HAND · <strong id="sc-win-pts">+100</strong> (2× +200)</span></div>
-          <div class="sc-row"><span class="sc-badge push">TIE</span><span>PUSH · <strong>0 PTS</strong></span></div>
-          <div class="sc-row"><span class="sc-badge bust">22+</span><span>BUST · <strong>0 PTS</strong></span></div>
-        </div>
         <button id="btn-start-playing" class="btn-next-wide" type="button">LET'S GO 🃏</button>
       </div>
     </div>

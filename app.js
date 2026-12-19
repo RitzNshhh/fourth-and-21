@@ -224,7 +224,7 @@
     dailyView: $("daily-view"), gameMain: $("game-main"),
     d21Date: $("d21-date"), d21Streak: $("d21-streak"), d21Grid: $("d21-grid"), d21Helper: $("d21-helper"),
     d21Fill: $("d21-fill"), d21Result: $("d21-result"), d21Stamp: $("d21-stamp"), d21ComboNote: $("d21-combo-note"),
-    btnD21Share: $("btn-d21-share"), d21StreakLine: $("d21-streak-line"), d21Timer: $("d21-timer"), btnD21Bj: $("btn-d21-bj"),
+    btnShareX: $("btn-share-x"), btnD21Copy: $("btn-d21-copy"), d21StreakLine: $("d21-streak-line"), d21Timer: $("d21-timer"), btnD21Bj: $("btn-d21-bj"),
     d21Intro: $("d21-intro"),
     btnSound: $("btn-sound"), btnHelp: $("btn-help"), helpModal: $("help-modal"),
     btnShop: $("btn-shop"), shopBank: $("shop-bank"), rankPill: $("rank-pill"), shopModal: $("shop-modal"),
@@ -386,11 +386,8 @@
     const st = defStand();
     el.defRuleLabel.textContent = "STANDS ON " + st;
     el.btnHard.title = "Hard Mode: Defense stands on 18, +25 bonus";
-    el.arcText.textContent = "DEFENSE STANDS ON " + st + " · HIT OR STAND · 22+ = BUST";
+    el.arcText.textContent = "BEAT THE DEFENSE TO 21 USING REAL NFL STATS. OVER 21 BUSTS.";
     el.line21StandTick.style.left = ((st / TARGET) * 100).toFixed(2) + "%";
-    el.helpStand.textContent = String(st);
-    el.scBjPts.textContent = "+" + (150 + hardBonus());
-    el.scWinPts.textContent = "+" + (100 + hardBonus());
   }
 
   function updateStreakChip() {
@@ -895,7 +892,7 @@
     el.d21Helper.textContent = helper;
     el.d21Fill.className = "line21-fill" + (ev.bust ? " fill-bust" : (d21.done && ev.perfect ? " fill-bj" : ""));
     el.d21Fill.style.width = Math.min(100, (ev.total / TARGET) * 100).toFixed(2) + "%";
-    el.d21Intro.textContent = d21.done ? "FINAL · 3 STARTERS DRAFTED · BENCH REVEALED" : "DRAFT 3 STARTERS · BENCH THE OTHER 5 · GET AS CLOSE TO 21 AS YOU CAN";
+    el.d21Intro.textContent = "DRAFT 3 OF 8 NFL CARDS. HIT 21 WITHOUT BUSTING.";
 
     el.d21Result.classList.toggle("hidden", !d21.done);
     document.querySelector(".d21-felt").classList.toggle("d21-done", d21.done);
@@ -906,8 +903,9 @@
       const nCombos = d21.puzzle.combos.length;
       el.d21ComboNote.textContent = (pickedPerfect ? "YOU FOUND A ★ 21 COMBO" : "★ 21 COMBO SHOWS THE PERFECT 21 STARTERS") + (nCombos > 1 ? " · " + nCombos + " PERFECT COMBOS TODAY" : "");
       el.d21StreakLine.textContent = "🔥 Daily Streak: " + safeNum(persisted.d21Streak, 0);
-      el.btnD21Share.textContent = "SHARE RESULT FOR X";
-      el.btnD21Share.classList.remove("copied");
+      el.btnShareX.setAttribute("href", xIntentUrl(buildDailyShareText()));
+      el.btnD21Copy.textContent = "Copy";
+      el.btnD21Copy.classList.remove("copied");
       updateD21Countdown();
       if (!d21Timer) d21Timer = setInterval(updateD21Countdown, 1000);
     }
@@ -951,34 +949,35 @@
   }
 
   function buildDailyShareText() {
-    const cards = d21.puzzle.cards;
-    const ev = d21Evaluate(d21.picks, cards);
-    const rows = [];
-    for (let r = 0; r < 4; r++) {
-      let row = "";
-      for (let c = 0; c < 2; c++) {
-        const i = r * 2 + c;
-        const picked = d21.picks.indexOf(i) >= 0;
-        if (!picked) row += "⬜";
-        else if (ev.bust) row += "🟥";
-        else if (ev.perfect) row += "🟩";
-        else row += "🟨";
-      }
-      rows.push(row);
+    const ev = d21Evaluate(d21.picks, d21.puzzle.cards);
+    const streak = safeNum(persisted.d21Streak, 0);
+    let meter;
+    if (ev.bust) meter = "🟥".repeat(7);
+    else {
+      const filled = Math.min(7, Math.round((ev.total / 21) * 7));
+      meter = (ev.perfect ? "🟩" : "🟨").repeat(filled) + "⬜".repeat(7 - filled);
     }
     const score = ev.bust ? "💥 " + ev.total + " BUST" : ev.perfect ? "🎯 21/21 PERFECT 21!" : "🏈 " + ev.total + "/21";
-    return ["🃏 4TH & 21 · Daily · " + formatShortDate(d21.dateKey) + " · 🏅 " + badgeName(shop.badge), ""]
-      .concat(rows, ["", score + " · 🔥 Streak " + safeNum(persisted.d21Streak, 0), "", LIVE_URL]).join("\n");
+    return ["🃏 4TH & 21 · Daily · " + formatShortDate(d21.dateKey) + " · 🏅 " + badgeName(shop.badge),
+      score + (streak > 0 ? " · 🔥 Streak " + streak : ""), meter, "", LIVE_URL].join("\n");
   }
 
-  async function shareDaily() {
+  function xIntentUrl(text) { return "https://x.com/intent/tweet?text=" + encodeURIComponent(text); }
+
+  function onShareX() {
+    if (!d21 || !d21.done) return;
+    const text = buildDailyShareText();
+    el.btnShareX.setAttribute("href", xIntentUrl(text));
+    copyText(text); // silent fallback copy; the link itself opens X compose pre-filled
+  }
+
+  async function copyDaily() {
     if (!d21 || !d21.done) return;
     const ok = await copyText(buildDailyShareText());
-    el.btnD21Share.textContent = ok ? "✓ COPIED — PASTE ON X" : "COPY FAILED";
-    el.btnD21Share.classList.add("copied");
-    setTimeout(function () { el.btnD21Share.textContent = "SHARE RESULT FOR X"; el.btnD21Share.classList.remove("copied"); }, 2000);
+    el.btnD21Copy.textContent = ok ? "✓ Copied" : "Copy failed";
+    el.btnD21Copy.classList.toggle("copied", ok);
+    setTimeout(function () { el.btnD21Copy.textContent = "Copy"; el.btnD21Copy.classList.remove("copied"); }, 1800);
   }
-
 
   // ---------- Shop: shared points bank, themes & card backs, rank badges (cosmetics only) ----------
   const CORE_THEMES = [
@@ -1158,7 +1157,8 @@
   el.btnTabDaily.addEventListener("click", function () { showTab("daily"); });
   el.btnTabBj.addEventListener("click", function () { showTab("bj"); });
   el.btnD21Bj.addEventListener("click", function () { showTab("bj"); });
-  el.btnD21Share.addEventListener("click", shareDaily);
+  el.btnShareX.addEventListener("click", onShareX);
+  el.btnD21Copy.addEventListener("click", copyDaily);
   el.btnHit.addEventListener("click", function () { openScoutPicker("hit"); });
   el.btnStand.addEventListener("click", onStand);
   el.btnDouble.addEventListener("click", function () { openScoutPicker("double"); });

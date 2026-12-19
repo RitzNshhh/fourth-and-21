@@ -1072,3 +1072,23 @@ html, body {
 .brand-cluster .rank-pill { font-size: 7.5px; padding: 1px 5px; }
 @media (max-width: 400px) { .brand-cluster .rank-pill { font-size: 7px; padding: 0 4px; } }
 @media (max-width: 359px) { .brand-cluster .rank-pill { display: inline-flex; font-size: 6.5px; } }
+
+/* v6.1 share row + compact How to Play */
+.d21-share-row { display: flex; gap: 8px; align-items: stretch; }
+.d21-share-row .btn-share {
+  flex: 1 1 auto; width: auto; display: flex; align-items: center; justify-content: center;
+  text-decoration: none; text-align: center;
+}
+.btn-copy-share {
+  flex: 0 0 auto; min-width: 76px; padding: 0 12px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.06); color: var(--text-primary);
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 0.04em; cursor: pointer;
+}
+.btn-copy-share.copied { background: var(--state-td); color: #052E16; border-color: var(--state-td); }
+.rules-list.quick-rules { font-size: 14px; line-height: 1.4; gap: 10px; margin-bottom: 16px; color: var(--text-primary); }
+.quick-rules strong { color: var(--accent-firstdown); }
+
+.arc-text { white-space: nowrap; }
+@media (max-width: 420px) { .arc-text { font-size: 8px; letter-spacing: 0.03em; } }
+@media (max-width: 340px) { .arc-text { font-size: 7.2px; letter-spacing: 0.01em; } }
+.arc-text { color: rgba(226, 232, 240, 0.6); }
