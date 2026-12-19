@@ -951,15 +951,9 @@
   function buildDailyShareText() {
     const ev = d21Evaluate(d21.picks, d21.puzzle.cards);
     const streak = safeNum(persisted.d21Streak, 0);
-    let meter;
-    if (ev.bust) meter = "🟥".repeat(7);
-    else {
-      const filled = Math.min(7, Math.round((ev.total / 21) * 7));
-      meter = (ev.perfect ? "🟩" : "🟨").repeat(filled) + "⬜".repeat(7 - filled);
-    }
     const score = ev.bust ? "💥 " + ev.total + " BUST" : ev.perfect ? "🎯 21/21 PERFECT 21!" : "🏈 " + ev.total + "/21";
     return ["🃏 4TH & 21 · Daily · " + formatShortDate(d21.dateKey) + " · 🏅 " + badgeName(shop.badge),
-      score + (streak > 0 ? " · 🔥 Streak " + streak : ""), meter, "", LIVE_URL].join("\n");
+      score + (streak > 0 ? " · 🔥 Streak " + streak : ""), "", LIVE_URL].join("\n");
   }
 
   function xIntentUrl(text) { return "https://x.com/intent/tweet?text=" + encodeURIComponent(text); }

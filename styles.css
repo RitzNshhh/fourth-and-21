@@ -1112,3 +1112,41 @@ html, body {
   .shop-pill { flex-direction: column; gap: 1px; justify-content: center; padding: 2px 6px; }
   .shop-pill .cur { font-size: 9px; }
 }
+
+/* Logo fix: the brand cluster must never shrink below the wordmark/rank width.
+   Before, .brand-cluster could shrink (flex-shrink: 1) while .top-controls could not, and the nowrap
+   wordmark spilled out of the shrunken cluster underneath the DAILY 21 / BLACKJACK tabs.
+   The Blackjack tab shows the Hard toggle (+30px), which is what pushed it over on phones. */
+.brand-cluster { flex: 0 0 auto; min-width: max-content; position: relative; z-index: 1; }
+.wordmark { flex-shrink: 0; }
+.top-controls { flex: 0 1 auto; min-width: 0; justify-content: flex-end; }
+/* Stack Chips over Trophies at every width so large balances never widen the header */
+.shop-pill { flex-direction: column; gap: 1px; justify-content: center; padding: 2px 6px; }
+@media (max-width: 440px) {
+  .top-bar { gap: 4px; }
+  .top-controls { gap: 3px; }
+  .mode-btn { padding: 4px 6px; font-size: 10.5px; }
+  .ctrl-pill { min-width: 26px; padding: 0 5px; }
+}
+@media (max-width: 359px) {
+  .app-shell { padding-left: 6px; padding-right: 6px; }
+  .top-bar { gap: 3px; }
+  .top-controls { gap: 2px; }
+  .wordmark { font-size: 18px; }
+  .mode-btn { padding: 4px 4px; font-size: 9.5px; }
+  .ctrl-pill { min-width: 24px; padding: 0 4px; }
+  .shop-pill { flex-shrink: 0; padding: 2px 4px; }
+  .shop-pill .cur { font-size: 8.5px; }
+}
+/* Bulletproof header: if the Blackjack controls (Hard toggle + Chips/Trophies + buttons) cannot fit beside
+   the logo at their natural size, they wrap onto their own row under the logo instead of sliding over it.
+   Also keep every control at its natural width so big balances (123,456) never spill out of the Shop pill. */
+.top-bar { flex-wrap: wrap; height: auto; min-height: 40px; row-gap: 4px; }
+.top-controls { flex: 1 0 auto; min-width: max-content; }
+.top-controls > *, .mode-switch, .mode-btn, .shop-pill { flex-shrink: 0; }
+/* Scrolling happens inside the active tab's <main>, never under the header, so the logo can never be
+   scrolled over by page content (e.g. Blackjack on short phones). */
+html, body { height: 100%; overflow: hidden; }
+.app-shell { height: 100dvh; overflow: hidden; }
+.game-main { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.game-main::-webkit-scrollbar { display: none; }

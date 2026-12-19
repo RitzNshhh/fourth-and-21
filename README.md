@@ -15,12 +15,11 @@ A competitive daily puzzle: the same 8 blind cards for everyone, every day.
 - The puzzle is generated from the date (`YYYY-MM-DD`), so it changes at local midnight.
 - Your result and daily streak are saved in your browser and survive a reload.
 - **Share on X** opens X compose in a new tab with your result pre-filled (and silently copies it as a fallback). The secondary **Copy** button copies it for texting or group chats.
-- The share text is 100% spoiler-free and position-free: it never shows which of the 8 cards you picked. It shows your equipped rank badge, your score, your streak (only if it's above 0), and a non-positional 7-pip 21-line meter (🟩 = exact 21, 🟨 = under 21, 🟥 = Bust, ⬜ = remaining):
+- The share text is 100% spoiler-free: it never shows which of the 8 cards you picked. It shows your equipped rank badge, your score, your streak (only if it's above 0), and the game link:
 
 ```
 🃏 4TH & 21 · Daily · Dec 19 · 🏅 PRO BOWLER
 🎯 21/21 PERFECT 21! · 🔥 Streak 1
-🟩🟩🟩🟩🟩🟩🟩
 
 https://ritznshhh.github.io/fourth-and-21/
 ```
