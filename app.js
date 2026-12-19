@@ -131,7 +131,8 @@
     const def = {
       d21Streak: 0, d21LastDate: null, d21Results: {}, d21Progress: {},
       bjStreak: 0, bjBestStreak: 0, bjPts: 0,
-      hardMode: false, soundOn: true, seenHelp: false
+      hardMode: false, soundOn: true, seenHelp: false,
+      lastBet: 50, bestChips: 0, bankrollMigrated: false, pendingBet: 0, lastDailySpinDate: null
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -167,7 +168,12 @@
         bjPts: safeNum(p.bjPts, 0),
         hardMode: !!p.hardMode,
         soundOn: p.soundOn !== false,
-        seenHelp: !!p.seenHelp
+        seenHelp: !!p.seenHelp,
+        lastBet: Math.max(1, Math.floor(safeNum(p.lastBet, 50))),
+        bestChips: Math.max(0, Math.floor(safeNum(p.bestChips, 0))),
+        bankrollMigrated: p.bankrollMigrated === true,
+        pendingBet: Math.max(0, Math.floor(safeNum(p.pendingBet, 0))),
+        lastDailySpinDate: typeof p.lastDailySpinDate === "string" ? p.lastDailySpinDate : null
       };
     } catch (_) { return def; }
   }
@@ -177,7 +183,8 @@
   let hardMode = !!persisted.hardMode;
   let soundOn = persisted.soundOn !== false;
   function defStand() { return hardMode ? 18 : 17; } // Defense stands on 17 (18 in Hard Mode)
-  function hardBonus() { return hardMode ? 25 : 0; }
+  const MIN_BET = 25, START_BANKROLL = 500, TOPUP_BANKROLL = 250, REBUY_AMOUNT = 250;
+  const BET_PILLS = [25, 50, 100, 250];
 
   // ---------- Sound ----------
   const Sound = (function () {
@@ -212,6 +219,9 @@
         else if (kind === "blackjack") { [349.23, 440, 523.25, 698.46, 880].forEach(function (f, i) { tone(f, i * 0.045, 0.85, "sawtooth", 0.06); }); }
         else if (kind === "bust" || kind === "loss") { tone(196, 0, 0.45, "square", 0.1, 110); tone(185, 0, 0.45, "sawtooth", 0.07, 98); }
         else if (kind === "push") { tone(440, 0, 0.12, "sine", 0.11); tone(440, 0.15, 0.14, "sine", 0.11); }
+        else if (kind === "chip") { tone(2600, 0, 0.035, "square", 0.05, 1800); tone(3400, 0.03, 0.05, "triangle", 0.07, 2200); tone(2100, 0.06, 0.04, "square", 0.035, 1500); }
+        else if (kind === "tick") { tone(1500, 0, 0.025, "square", 0.035, 900); }
+        else if (kind === "jackpot") { [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach(function (f, i) { tone(f, i * 0.07, 0.5, "triangle", 0.1); }); tone(2093, 0.45, 0.6, "sine", 0.06); }
       } catch (_) {}
     }
     return { play: play, unlock: ac };
@@ -244,6 +254,9 @@
     scoutCards: $("scout-cards"), actionRail: $("action-rail"), btnHit: $("btn-hit"),
     btnStand: $("btn-stand"), btnDouble: $("btn-double"), nextBar: $("next-bar"),
     btnNextHand: $("btn-next-hand"),
+    spinModal: $("spin-modal"), btnDailySpin: $("btn-daily-spin"), btnShopSpin: $("btn-shop-spin"), btnSpin: $("btn-spin"),
+    btnCloseSpin: $("btn-close-spin"), btnSpinLater: $("btn-spin-later"), spinResult: $("spin-result"), slotMachine: $("slot-machine"),
+    betBar: $("bet-bar"), btnRebuy: $("btn-rebuy"), betTag: $("bet-tag"), bestChip: $("best-chip"), chipDelta: $("chip-delta"),
     footerCount: $("footer-count")
   };
 
@@ -385,14 +398,16 @@
     el.btnHard.setAttribute("aria-pressed", String(hardMode));
     const st = defStand();
     el.defRuleLabel.textContent = "STANDS ON " + st;
-    el.btnHard.title = "Hard Mode: Defense stands on 18, +25 bonus";
+    el.btnHard.title = "Hard Mode: Defense stands on 18, +25% on winning profits";
     el.arcText.textContent = "BEAT THE DEFENSE TO 21 USING REAL NFL STATS. OVER 21 BUSTS.";
     el.line21StandTick.style.left = ((st / TARGET) * 100).toFixed(2) + "%";
   }
 
   function updateStreakChip() {
-    el.streakChip.textContent = "🔥 " + safeNum(persisted.bjStreak, 0) + " · " + fmtNum(persisted.bjPts) + "p";
-    el.streakChip.title = "Blackjack streak · points (best streak " + safeNum(persisted.bjBestStreak, 0) + ")";
+    el.streakChip.textContent = "🔥 " + safeNum(persisted.bjStreak, 0);
+    el.streakChip.title = "Blackjack win streak (best " + safeNum(persisted.bjBestStreak, 0) + ")";
+    el.bestChip.textContent = "BEST " + fmtNum(Math.max(safeNum(persisted.bestChips, 0), shop.chips));
+    el.bestChip.title = "Best bankroll";
   }
 
   function showDatasetNotice() {
@@ -420,12 +435,107 @@
   // ---------- Blackjack (Endless) ----------
   function startBlackjack() {
     if (!DATASET_READY) { session = { mode: "endless", handsCompleted: [], finished: true }; showDatasetNotice(); return; }
-    session = { mode: "endless", handIdx: 0, handsCompleted: [], finished: false, shoe: buildShoe(Math.random) };
-    initHand();
+    session = { mode: "endless", handIdx: 0, handsCompleted: [], finished: false, shoe: buildShoe(Math.random), hand: null, betting: true };
+    showBetPhase(true);
     updateStreakChip();
   }
 
-  function initHand() {
+  // ---------- Chip betting ----------
+  function currentBet() {
+    const chips = Math.max(0, Math.floor(safeNum(shop.chips, 0)));
+    let b = Math.max(1, Math.floor(safeNum(persisted.lastBet, 50)));
+    if (chips > 0) b = Math.min(b, chips);
+    return b;
+  }
+  function setLastBet(b) {
+    persisted.lastBet = Math.max(1, Math.floor(safeNum(b, 50)));
+    saveState(persisted);
+    renderBetBar();
+  }
+  function renderBetBar() {
+    const chips = Math.max(0, Math.floor(safeNum(shop.chips, 0)));
+    const bet = currentBet();
+    const broke = chips < MIN_BET;
+    el.betBar.querySelectorAll(".bet-pill").forEach(function (btn) {
+      const all = btn.dataset.bet === "all";
+      const v = all ? chips : Number(btn.dataset.bet);
+      btn.disabled = broke || v > chips || v < 1;
+      const active = all ? (!btn.disabled && bet === chips && BET_PILLS.indexOf(bet) < 0) || (!btn.disabled && persisted.lastBet >= chips && bet === chips) : bet === v;
+      btn.classList.toggle("active", !!active && !btn.disabled);
+      btn.setAttribute("aria-pressed", String(!!active && !btn.disabled));
+    });
+    el.btnRebuy.classList.toggle("hidden", !broke);
+    el.btnNextHand.disabled = broke || bet < 1 || bet > chips;
+    el.btnNextHand.textContent = broke ? "OUT OF CHIPS" : (session && session.hand ? "DEAL NEXT HAND · " : "DEAL · ") + fmtNum(bet) + " 🪙";
+  }
+  function showBetPhase(first) {
+    session.betting = true;
+    el.capStrip.classList.remove("hidden");
+    el.feltTable.classList.remove("shake", "glow-bj", "glow-win");
+    el.scoutTray.classList.add("hidden");
+    el.actionRail.classList.add("hidden");
+    el.nextBar.classList.add("hidden");
+    el.betBar.classList.remove("hidden");
+    if (first) {
+      el.outcomeStamp.classList.add("hidden");
+      el.chipDelta.classList.add("hidden");
+      el.betTag.classList.add("hidden");
+      el.defCards.innerHTML = "";
+      el.playerCards.innerHTML = "";
+      el.handBadge.textContent = "BET";
+      el.defScorePill.textContent = "–";
+      el.playerScorePill.textContent = "–";
+    } else {
+      el.handBadge.textContent = "HAND #" + (session.handIdx + 1);
+    }
+    maybeAutoClampBet();
+    renderBetBar();
+    updateStreakChip();
+  }
+  function maybeAutoClampBet() {
+    const chips = Math.max(0, Math.floor(safeNum(shop.chips, 0)));
+    if (chips >= MIN_BET && safeNum(persisted.lastBet, 50) > chips) { persisted.lastBet = chips; saveState(persisted); }
+  }
+  function dealBet() {
+    if (!session || session.finished || !session.betting) return;
+    Sound.unlock();
+    const chips = Math.max(0, Math.floor(safeNum(shop.chips, 0)));
+    const bet = currentBet();
+    if (chips < MIN_BET || bet < 1 || bet > chips) { renderBetBar(); return; }
+    shop.chips = chips - bet;
+    persisted.pendingBet = bet;
+    saveState(persisted);
+    applyCosmetics();
+    Sound.play("chip");
+    session.betting = false;
+    if (session.hand) session.handIdx += 1;
+    el.betBar.classList.add("hidden");
+    initHand(bet);
+  }
+  function onRebuy() {
+    if (shop.chips >= MIN_BET) return;
+    shop.chips += REBUY_AMOUNT;
+    if (shop.chips > safeNum(persisted.bestChips, 0)) persisted.bestChips = shop.chips;
+    saveState(persisted);
+    applyCosmetics();
+    Sound.play("chip");
+    renderBetBar();
+    updateStreakChip();
+  }
+  function updateBetTag(h) {
+    if (!h || !h.bet) { el.betTag.classList.add("hidden"); return; }
+    const wager = h.bet * (h.doubled ? 2 : 1);
+    el.betTag.textContent = "BET " + fmtNum(wager) + " 🪙" + (h.doubled ? " (2×)" : "");
+    el.betTag.classList.remove("hidden");
+  }
+  function showChipDelta(text, cls) {
+    el.chipDelta.className = "chip-delta mono " + cls;
+    el.chipDelta.textContent = text;
+    void el.chipDelta.offsetWidth;
+    el.chipDelta.classList.add("pop");
+  }
+
+  function initHand(bet) {
     if (session.mode === "endless" && shoeRemaining(session.shoe) < RESHUFFLE_AT) session.shoe = buildShoe(Math.random);
     const dealt = dealHandFromShoe(session.shoe);
     const pCards = dealt.playerCards, dCards = dealt.defCards;
@@ -434,16 +544,20 @@
       shoe: session.shoe,
       playerCards: pCards, defCards: dCards,
       holeHidden: true, doubled: false, natural: false,
-      phase: "player", scoutMode: "hit", scoutOptions: [], result: null
+      phase: "player", scoutMode: "hit", scoutOptions: [], result: null,
+      bet: Math.max(1, Math.floor(safeNum(bet, currentBet()))), hard: hardMode
     };
 
     el.capStrip.classList.remove("hidden");
     el.feltTable.classList.remove("hidden", "shake", "glow-bj", "glow-win");
     el.datasetNotice.classList.add("hidden");
     el.outcomeStamp.classList.add("hidden");
+    el.chipDelta.classList.add("hidden");
     el.scoutTray.classList.add("hidden");
     el.nextBar.classList.add("hidden");
+    el.betBar.classList.add("hidden");
     el.actionRail.classList.remove("hidden");
+    updateBetTag(session.hand);
 
     el.defCards.innerHTML = "";
     el.defCards.appendChild(buildCardNode(dCards[0], false, true));
@@ -484,7 +598,7 @@
     const pTot = sumCards(h.playerCards);
     const dVis = h.holeHidden ? h.defCards[0].val : sumCards(h.defCards);
 
-    el.catPill.textContent = "MIXED DECK · ALL 5 STATS";
+    /* deck pill label lives in index.html (with a .cat-long span hidden on narrow screens) */
     el.handBadge.textContent = "HAND #" + (session.handIdx + 1);
     el.doubleTag.classList.toggle("hidden", !h.doubled);
 
@@ -520,7 +634,9 @@
     const canDraw = shoeRemaining(h.shoe) >= 2;
     el.btnHit.disabled = !canAct || !canDraw || pTot >= TARGET;
     el.btnStand.disabled = !canAct;
-    el.btnDouble.disabled = !canAct || !canDraw || h.playerCards.length !== 2 || pTot >= TARGET;
+    el.btnDouble.disabled = !canAct || !canDraw || h.playerCards.length !== 2 || pTot >= TARGET || shop.chips < h.bet;
+    el.btnDouble.title = shop.chips < h.bet ? "Not enough Chips to double" : "Double your bet for one final card";
+    updateBetTag(h.phase === "betting" ? null : h);
   }
 
   // Scout options: the next 2 cards off the top of the shoe (returned to the top, in order, on cancel).
@@ -594,7 +710,15 @@
     unchosen.forEach(function (c, i) { h.shoe.cards[h.shoe.pos + i] = c; });
     h.scoutOptions = [];
 
-    if (h.scoutMode === "double") h.doubled = true;
+    if (h.scoutMode === "double") {
+      h.doubled = true;
+      shop.chips = Math.max(0, shop.chips - h.bet);
+      persisted.pendingBet = h.bet * 2;
+      saveState(persisted);
+      applyCosmetics();
+      Sound.play("chip");
+      updateBetTag(h);
+    }
     h.playerCards.push(chosen);
     el.playerCards.appendChild(buildCardNode(chosen, false, true));
     applyRowCompaction(el.playerCards, h.playerCards.length);
@@ -663,49 +787,73 @@
     const dTot = sumCards(h.defCards);
     const pBJ = pTot === TARGET;
     const dBJ = dTot === TARGET;
-    const mult = h.doubled ? 2 : 1;
+    const wager = h.bet * (h.doubled ? 2 : 1);
+    const hard = !!h.hard;
 
-    let outcome = "loss", pts = 0, stamp = "", sound = "loss";
+    let outcome = "loss", stamp = "", sound = "loss";
 
     if (pTot > TARGET) {
-      outcome = "bust"; stamp = "BUST · " + pTot + " · 0 PTS"; sound = "bust";
-      el.feltTable.classList.remove("shake"); void el.feltTable.offsetWidth; el.feltTable.classList.add("shake");
+      outcome = "bust"; stamp = "BUST · " + pTot; sound = "bust";
     } else if (h.natural) {
       if (dBJ) { outcome = "push"; stamp = "BOTH NATURAL 21 · PUSH"; sound = "push"; }
-      else { outcome = "blackjack"; pts = 150 + hardBonus(); stamp = "NATURAL BLACKJACK! · +" + pts + " PTS"; sound = "blackjack"; el.feltTable.classList.add("glow-bj"); }
+      else { outcome = "blackjack"; stamp = "NATURAL BLACKJACK!"; sound = "blackjack"; el.feltTable.classList.add("glow-bj"); }
     } else if (pBJ && dBJ) {
       outcome = "push"; stamp = "BOTH HIT 21 · PUSH"; sound = "push";
     } else if (pBJ) {
-      outcome = "blackjack"; pts = 150 * mult + hardBonus(); stamp = "BLACKJACK! 21 · +" + pts + " PTS"; sound = "blackjack"; el.feltTable.classList.add("glow-bj");
+      outcome = "blackjack"; stamp = "BLACKJACK! 21"; sound = "blackjack"; el.feltTable.classList.add("glow-bj");
     } else if (dTot > TARGET) {
-      outcome = "win"; pts = 100 * mult + hardBonus(); stamp = "DEFENSE BUSTS! · +" + pts + " PTS"; sound = "win"; el.feltTable.classList.add("glow-win");
+      outcome = "win"; stamp = "DEFENSE BUSTS!"; sound = "win"; el.feltTable.classList.add("glow-win");
     } else if (dBJ) {
-      outcome = "loss"; stamp = "DEFENSE BLACKJACK · 0 PTS";
+      outcome = "loss"; stamp = "DEFENSE BLACKJACK";
     } else if (pTot > dTot) {
-      outcome = "win"; pts = 100 * mult + hardBonus(); stamp = "YOU WIN! " + pTot + " vs " + dTot + " · +" + pts + " PTS"; sound = "win"; el.feltTable.classList.add("glow-win");
+      outcome = "win"; stamp = "YOU WIN! " + pTot + " vs " + dTot; sound = "win"; el.feltTable.classList.add("glow-win");
     } else if (pTot === dTot) {
       outcome = "push"; stamp = "PUSH · " + pTot + " = " + dTot; sound = "push";
     } else {
       outcome = "loss"; stamp = "DEFENSE WINS · " + dTot + " vs " + pTot;
     }
+    // Casino settlement: the wager was deducted on Deal (and again on Double). Return stake + profit.
+    let profit = 0, ret = 0;
+    if (outcome === "win") { profit = wager; }
+    else if (outcome === "blackjack") { profit = Math.round(wager * 1.5); }
+    if (profit > 0 && hard) profit = Math.round(profit * 1.25);
+    if (outcome === "win" || outcome === "blackjack") ret = wager + profit;
+    else if (outcome === "push") ret = wager;
+    const net = ret - wager;
+    if (outcome === "bust" || outcome === "loss") {
+      el.feltTable.classList.remove("shake"); void el.feltTable.offsetWidth; el.feltTable.classList.add("shake");
+    }
+    if (ret > 0) shop.chips += ret;
+    shop.chips = Math.max(0, Math.floor(shop.chips));
+    persisted.pendingBet = 0;
+    if (shop.chips > safeNum(persisted.bestChips, 0)) persisted.bestChips = shop.chips;
     Sound.play(sound);
 
     h.phase = "ended";
     h.result = {
       playerTotal: pTot, defTotal: dTot,
-      cardsCount: h.playerCards.length, doubled: h.doubled, hard: hardMode, natural: h.natural,
-      outcome: outcome, pts: pts
+      cardsCount: h.playerCards.length, doubled: h.doubled, hard: hard, natural: h.natural,
+      outcome: outcome, pts: Math.max(0, net), bet: h.bet, wager: wager, net: net
     };
+
+    const hardTag = hard && profit > 0 ? " · HARD +25%" : "";
+    let delta, cls;
+    if (outcome === "blackjack") { delta = "BLACKJACK 3:2 · +" + fmtNum(net) + " 🪙" + hardTag; cls = "delta-bj"; }
+    else if (outcome === "win") { delta = "+" + fmtNum(net) + " 🪙" + hardTag; cls = "delta-win"; }
+    else if (outcome === "push") { delta = "PUSH · 0 🪙"; cls = "delta-push"; }
+    else { delta = "−" + fmtNum(wager) + " 🪙"; cls = "delta-loss"; }
+    stamp += outcome === "push" ? " · 0 🪙" : net > 0 ? " · +" + fmtNum(net) + " 🪙" : " · −" + fmtNum(wager) + " 🪙";
 
     el.outcomeStamp.className = "outcome-stamp " + outcome;
     el.outcomeStamp.textContent = stamp;
     el.outcomeStamp.classList.remove("hidden");
+    showChipDelta(delta, cls);
     el.actionRail.classList.add("hidden");
-    el.nextBar.classList.remove("hidden");
-    el.btnNextHand.textContent = "DEAL NEXT HAND →";
+    el.nextBar.classList.add("hidden");
 
     recordHandFinished(h.result);
     renderMetersAndControls();
+    showBetPhase(false);
   }
 
   function recordHandFinished(res) {
@@ -719,14 +867,8 @@
     }
     persisted.bjPts = safeNum(persisted.bjPts, 0) + safeNum(res.pts, 0);
     saveState(persisted);
-    awardChips(res.pts); // Blackjack never awards Trophies
+    applyCosmetics(); // Blackjack never awards or touches Trophies
     updateStreakChip();
-  }
-
-  function onNextHand() {
-    if (!session || !session.hand || session.hand.phase !== "ended") return;
-    session.handIdx += 1;
-    initHand();
   }
 
   // ---------- Share ----------
@@ -749,6 +891,7 @@
   function closeHelp() {
     el.helpModal.classList.add("hidden");
     if (!persisted.seenHelp) { persisted.seenHelp = true; saveState(persisted); }
+    if (!spinClaimedToday()) openSpin();
   }
 
 
@@ -1003,8 +1146,10 @@
   }
 
   // Shop fields live in the same v6 state object; numeric fields coerced.
+  let HAD_SAVE = false;
+  try { HAD_SAVE = !!localStorage.getItem(STORAGE_KEY); } catch (_) {}
   function loadShopState() {
-    const out = { chips: 0, trophies: 0, owned: ["theme:classic", "badge:rookie"], theme: "classic", badge: "rookie" };
+    const out = { chips: START_BANKROLL, trophies: 0, owned: ["theme:classic", "badge:rookie"], theme: "classic", badge: "rookie" };
     try {
       const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (!p || typeof p !== "object") return out;
@@ -1021,6 +1166,14 @@
     return out;
   }
   const shop = loadShopState();
+  // Bankroll migration (once): existing players under 100 Chips are topped up to 250 (500 if they had 0).
+  if (!persisted.bankrollMigrated) {
+    if (HAD_SAVE && shop.chips < 100) shop.chips = shop.chips <= 0 ? START_BANKROLL : TOPUP_BANKROLL;
+    persisted.bankrollMigrated = true;
+  }
+  // A hand interrupted by a reload is not resumed, so refund its wager.
+  if (persisted.pendingBet > 0) { shop.chips += persisted.pendingBet; persisted.pendingBet = 0; }
+  if (shop.chips > safeNum(persisted.bestChips, 0)) persisted.bestChips = shop.chips;
   const _saveState = saveState;
   saveState = function (st) {
     st.chips = shop.chips; st.trophies = shop.trophies; delete st.bank; st.owned = shop.owned; st.theme = shop.theme; st.badge = shop.badge;
@@ -1029,10 +1182,9 @@
   // Persist a migrated legacy save right away (bank -> chips, trophies 0) so the old field is gone even before the next action.
   try {
     const rawLegacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (rawLegacy && typeof rawLegacy === "object" && ("bank" in rawLegacy || rawLegacy.chips === undefined || rawLegacy.trophies === undefined)) {
-      persisted.chips = shop.chips; persisted.trophies = shop.trophies; delete persisted.bank;
-      saveState(persisted);
-    }
+    // Always persist on load so bankroll migration, best bankroll, and refunds stick even before the next action.
+    persisted.chips = shop.chips; persisted.trophies = shop.trophies; delete persisted.bank;
+    saveState(persisted);
   } catch (_) {}
 
   function badgeName(id) { const b = BADGES.find(function (x) { return x.id === id; }); return b ? b.name : "ROOKIE"; }
@@ -1049,13 +1201,19 @@
     el.btnShop.setAttribute("aria-label", "Shop: " + chips + " Chips, " + trophies + " Trophies");
   }
 
-  // Chips (coin) come from Blackjack + a Daily 21 bonus and buy Table Themes & Card Backs only.
+  // Chips (coin) come from Blackjack, the Daily Bonus Spin + a Daily 21 bonus and buy Table Themes & Card Backs only.
   function awardChips(n) {
     n = Math.max(0, Math.floor(safeNum(n, 0)));
     if (!n) return;
     shop.chips += n;
+    noteBestChips();
     saveState(persisted);
     applyCosmetics();
+    if (session && session.betting) renderBetBar();
+    updateStreakChip();
+  }
+  function noteBestChips() {
+    if (shop.chips > safeNum(persisted.bestChips, 0)) persisted.bestChips = shop.chips;
   }
   // Trophies come ONLY from Daily 21 and buy Rank Badges only.
   function awardTrophies(n) {
@@ -1160,6 +1318,7 @@
       if (kind === "theme") {
         if (shop.chips < cost) { shopMsg("Need " + fmtNum(cost - shop.chips) + " more 🪙 Chips for " + name + ".", true); return; }
         shop.chips -= cost;
+        if (session && session.betting) { maybeAutoClampBet(); renderBetBar(); }
       } else {
         if (shop.trophies < cost) { shopMsg("Need " + fmtNum(cost - shop.trophies) + " more 🏆 Trophies for " + name + ". Trophies come only from Daily 21.", true); return; }
         shop.trophies -= cost;
@@ -1188,9 +1347,16 @@
   el.btnD21Copy.addEventListener("click", copyDaily);
   el.btnHit.addEventListener("click", function () { openScoutPicker("hit"); });
   el.btnStand.addEventListener("click", onStand);
-  el.btnDouble.addEventListener("click", function () { openScoutPicker("double"); });
+  el.btnDouble.addEventListener("click", function () { if (session && session.hand && shop.chips < session.hand.bet) return; openScoutPicker("double"); });
+  el.btnRebuy.addEventListener("click", onRebuy);
+  el.betBar.addEventListener("click", function (e) {
+    const btn = e.target.closest(".bet-pill");
+    if (!btn || btn.disabled) return;
+    Sound.unlock(); Sound.play("chip");
+    setLastBet(btn.dataset.bet === "all" ? shop.chips : Number(btn.dataset.bet));
+  });
   el.btnCancelScout.addEventListener("click", cancelScoutPicker);
-  el.btnNextHand.addEventListener("click", onNextHand);
+  el.btnNextHand.addEventListener("click", dealBet);
   el.btnHelp.addEventListener("click", openHelp);
   el.btnShop.addEventListener("click", openShop);
   el.btnCloseShop.addEventListener("click", closeShop);
@@ -1199,6 +1365,12 @@
   el.shopTabBadges.addEventListener("click", function () { shopSection = "badges"; shopMsg(""); renderShop(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeShop(); });
   el.btnCloseHelp.addEventListener("click", closeHelp);
+  el.btnDailySpin.addEventListener("click", openSpin);
+  el.btnShopSpin.addEventListener("click", openSpin);
+  el.btnSpin.addEventListener("click", doSpin);
+  el.btnCloseSpin.addEventListener("click", closeSpin);
+  el.btnSpinLater.addEventListener("click", closeSpin);
+  el.spinModal.addEventListener("click", function (e) { if (e.target === el.spinModal) closeSpin(); });
   el.btnStartPlaying.addEventListener("click", closeHelp);
   el.helpModal.addEventListener("click", function (e) { if (e.target === el.helpModal) closeHelp(); });
 
@@ -1221,15 +1393,109 @@
 
   syncSettingsUI();
   applyCosmetics();
+  updateSpinPills();
   renderDaily();
   showTab("daily");
   if (!persisted.seenHelp) openHelp();
+
+
+  // ---------- Daily Bonus Spin (1 free spin per local day, Chips only, never Trophies) ----------
+  const SLOT_SYMBOLS = ["🏈", "🃏", "🪙", "🔥", "👑", "21"];
+  // Weighted Chips-only rewards (total weight 100)
+  const SPIN_PRIZES = [
+    { amount: 100, weight: 32, sym: "🏈" },
+    { amount: 150, weight: 26, sym: "🃏" },
+    { amount: 250, weight: 20, sym: "🪙" },
+    { amount: 400, weight: 12, sym: "🔥" },
+    { amount: 500, weight: 7, sym: "21" },
+    { amount: 1000, weight: 3, sym: "👑", jackpot: true }
+  ];
+  let spinBusy = false;
+  function spinClaimedToday() { return persisted.lastDailySpinDate === getTodayKey(); }
+  function pickSpinPrize() {
+    let r = Math.random() * SPIN_PRIZES.reduce(function (a, p) { return a + p.weight; }, 0);
+    for (let i = 0; i < SPIN_PRIZES.length; i++) { r -= SPIN_PRIZES[i].weight; if (r < 0) return SPIN_PRIZES[i]; }
+    return SPIN_PRIZES[0];
+  }
+  function updateSpinPills() {
+    const claimed = spinClaimedToday();
+    [el.btnDailySpin, el.btnShopSpin].forEach(function (b) {
+      if (!b) return;
+      b.classList.toggle("claimed", claimed);
+      b.textContent = claimed ? "🎰 ✓" : "🎰 SPIN";
+      b.title = claimed ? "Daily Bonus Spin claimed · back tomorrow" : "Daily Bonus Spin · free Chips";
+      b.setAttribute("aria-label", b.title);
+    });
+  }
+  function slotReels() { return [...el.slotMachine.querySelectorAll(".slot-reel")]; }
+  function setReelSymbol(reel, sym) { reel.querySelector(".slot-strip").innerHTML = ""; const sp = document.createElement("span"); sp.textContent = sym; reel.querySelector(".slot-strip").appendChild(sp); }
+  function renderSpinModal() {
+    const claimed = spinClaimedToday();
+    el.spinResult.className = "spin-result mono";
+    if (claimed && !spinBusy) {
+      el.spinResult.textContent = "✓ Claimed today · come back tomorrow";
+      el.btnSpin.disabled = true;
+      el.btnSpin.textContent = "COME BACK TOMORROW";
+      el.btnSpinLater.textContent = "CLOSE";
+    } else if (!spinBusy) {
+      el.spinResult.textContent = "Match 3 symbols to win up to 1,000 🪙";
+      el.btnSpin.disabled = false;
+      el.btnSpin.textContent = "SPIN FOR CHIPS 🎰";
+      el.btnSpinLater.textContent = "LATER";
+    }
+  }
+  function openSpin() {
+    if (!el.helpModal.classList.contains("hidden") || !el.shopModal.classList.contains("hidden")) el.shopModal.classList.add("hidden");
+    renderSpinModal();
+    el.spinModal.classList.remove("hidden");
+  }
+  function closeSpin() { if (spinBusy) return; el.spinModal.classList.add("hidden"); }
+  async function doSpin() {
+    if (spinBusy || spinClaimedToday()) return;
+    Sound.unlock();
+    spinBusy = true;
+    const prize = pickSpinPrize();
+    // Lock the daily spin up front so a reload mid-animation can't re-spin.
+    persisted.lastDailySpinDate = getTodayKey();
+    saveState(persisted);
+    el.btnSpin.disabled = true;
+    el.btnSpin.textContent = "SPINNING…";
+    el.btnSpinLater.classList.add("hidden");
+    el.btnCloseSpin.classList.add("hidden");
+    el.spinResult.className = "spin-result mono";
+    el.spinResult.textContent = "Good luck!";
+    const reels = slotReels();
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stops = reduce ? [150, 300, 450] : [800, 1150, 1500];
+    const timers = reels.map(function (reel) {
+      reel.classList.add("spinning"); reel.classList.remove("locked");
+      return setInterval(function () { setReelSymbol(reel, SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]); Sound.play("tick"); }, 80);
+    });
+    for (let i = 0; i < reels.length; i++) {
+      await sleep(i === 0 ? stops[0] : stops[i] - stops[i - 1]);
+      clearInterval(timers[i]);
+      setReelSymbol(reels[i], prize.sym);
+      reels[i].classList.remove("spinning"); reels[i].classList.add("locked");
+      Sound.play("chip");
+    }
+    awardChips(prize.amount); // Chips only; Trophies are never touched
+    updateSpinPills();
+    el.spinResult.className = "spin-result mono " + (prize.jackpot ? "jackpot" : "won");
+    el.spinResult.textContent = prize.jackpot ? "👑 JACKPOT! +" + fmtNum(prize.amount) + " 🪙" : "+" + fmtNum(prize.amount) + " 🪙";
+    el.slotMachine.classList.remove("jackpot-glow");
+    if (prize.jackpot) el.slotMachine.classList.add("jackpot-glow");
+    Sound.play(prize.jackpot ? "jackpot" : "win");
+    spinBusy = false;
+    el.btnSpinLater.classList.remove("hidden");
+    el.btnCloseSpin.classList.remove("hidden");
+    renderSpinModal();
+  }
 
   // Exposed for local test harness only (no network use)
   window.__F421_V6__ = {
     dailyPuzzle: dailyPuzzle, perfectCombos: perfectCombos,
     shoeCards: SHOE_CARDS, teams: Object.keys(SHOE_TEAMS).length, ready: DATASET_READY,
     mulberry32: mulberry32, hashString: hashString, buildShoe: buildShoe, drawTop: drawTop,
-    dealHandFromShoe: dealHandFromShoe, shoeRemaining: shoeRemaining, TARGET: TARGET
+    dealHandFromShoe: dealHandFromShoe, spinPrizes: SPIN_PRIZES, shoeRemaining: shoeRemaining, TARGET: TARGET
   };
 })();

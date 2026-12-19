@@ -88,6 +88,7 @@
             <a id="btn-share-x" class="btn-share" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">SHARE ON X</a>
             <button id="btn-d21-copy" class="btn-copy-share" type="button">Copy</button>
           </div>
+          <a class="creator-link d21-creator mono" href="https://x.com/RitzNshhh" target="_blank" rel="noopener noreferrer">Built by @RitzNshhh · Follow on X</a>
           <div class="d21-foot mono">
             <span id="d21-streak-line">🔥 Daily Streak: 0</span>
             <span id="d21-timer"></span>
@@ -102,13 +103,17 @@
       <div id="cap-strip" class="cap-strip">
         <div class="cap-strip-top">
           <div class="cap-left">
-            <span id="cat-pill" class="cat-pill mono">MIXED DECK · ALL 5 STATS</span>
+            <span id="cat-pill" class="cat-pill mono">MIXED DECK<span class="cat-long"> · ALL 5 STATS</span></span>
             <span id="hand-badge" class="hand-badge mono">HAND #1</span>
           </div>
           <div class="cap-right mono">
-            <span id="streak-chip" class="streak-chip" title="Streak">🔥 0</span>
+            <span id="streak-chip" class="streak-chip" title="Win streak">🔥 0</span>
             <span id="cap-readout" class="cap-readout">TARGET: 21</span>
           </div>
+        </div>
+        <div class="cap-strip-sub mono">
+          <span id="best-chip" class="best-chip" title="Best bankroll">BEST 500</span>
+          <button id="btn-daily-spin" class="spin-pill mono" type="button" title="Daily Bonus Spin">🎰 SPIN</button>
         </div>
       </div>
 
@@ -149,11 +154,13 @@
           </div>
 
           <div id="outcome-stamp" class="outcome-stamp hidden"></div>
+        <div id="chip-delta" class="chip-delta mono hidden" aria-live="polite"></div>
         </div>
 
         <div class="hand-zone player-zone">
           <div class="zone-header">
             <span class="zone-title mono">YOUR HAND <span id="double-tag" class="double-tag hidden">2× DOUBLE</span></span>
+            <span id="bet-tag" class="bet-tag mono hidden">BET 50 🪙</span>
             <span id="player-score-pill" class="score-pill player-pill mono">0 / 21</span>
           </div>
           <div id="player-cards" class="cards-row" aria-label="Your cards"></div>
@@ -183,15 +190,48 @@
         </button>
       </div>
 
-      <div id="next-bar" class="next-bar hidden">
-        <button id="btn-next-hand" class="btn-next-wide" type="button">DEAL NEXT HAND →</button>
+      <div id="bet-bar" class="bet-bar hidden" role="group" aria-label="Choose your bet">
+        <div class="bet-row">
+          <span class="bet-label mono">BET</span>
+          <div class="bet-pills">
+            <button class="bet-pill mono" type="button" data-bet="25">25</button>
+            <button class="bet-pill mono" type="button" data-bet="50">50</button>
+            <button class="bet-pill mono" type="button" data-bet="100">100</button>
+            <button class="bet-pill mono" type="button" data-bet="250">250</button>
+            <button class="bet-pill bet-all mono" type="button" data-bet="all">ALL IN</button>
+          </div>
+        </div>
+        <button id="btn-rebuy" class="btn-rebuy mono hidden" type="button">FREE REBUY +250 🪙</button>
+        <button id="btn-next-hand" class="btn-next-wide" type="button">DEAL · 50 🪙</button>
       </div>
+      <div id="next-bar" class="next-bar hidden" aria-hidden="true"></div>
     </main>
 
     <footer class="app-footer mono">
       <span id="footer-count">180 VERIFIED ERA-BALANCED 2–11 CARDS · ALL 32 TEAMS · 5 MIXED STATS</span>
       <span class="footer-rule">· 21 = PERFECT · 22+ = BUST</span>
+      <a class="creator-link footer-creator mono" href="https://x.com/RitzNshhh" target="_blank" rel="noopener noreferrer">Built by @RitzNshhh · Follow on X</a>
     </footer>
+  </div>
+
+  <div id="spin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="spin-title">
+    <div class="modal-card spin-card">
+      <div class="modal-head">
+        <h2 id="spin-title">🎰 DAILY BONUS SPIN</h2>
+        <button id="btn-close-spin" class="ctrl-pill" type="button" aria-label="Close Daily Bonus Spin">✕</button>
+      </div>
+      <div class="modal-body spin-body">
+        <div class="spin-sub mono">1 FREE SPIN PER DAY · 🪙 CHIPS ONLY</div>
+        <div id="slot-machine" class="slot-machine" aria-live="polite">
+          <div class="slot-reel"><div class="slot-strip"><span>🏈</span></div></div>
+          <div class="slot-reel"><div class="slot-strip"><span>🃏</span></div></div>
+          <div class="slot-reel"><div class="slot-strip"><span>🪙</span></div></div>
+        </div>
+        <div id="spin-result" class="spin-result mono">Match 3 symbols to win up to 1,000 🪙</div>
+        <button id="btn-spin" class="btn-next-wide" type="button">SPIN FOR CHIPS 🎰</button>
+        <button id="btn-spin-later" class="spin-later mono" type="button">LATER</button>
+      </div>
+    </div>
   </div>
 
   <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
@@ -203,8 +243,8 @@
       <div class="modal-body">
         <ul class="rules-list quick-rules">
           <li><strong>📅 DAILY 21:</strong> Draft 3 of 8 NFL cards. Hit 21 without busting.</li>
-          <li><strong>🃏 BLACKJACK:</strong> Beat the Defense to 21. HIT, STAND, or DOUBLE. Over 21 busts.</li>
-          <li><strong>⚡ HARD:</strong> Defense stands on 18 · +25 bonus on wins.</li>
+          <li><strong>🃏 BLACKJACK:</strong> Bet 🪙 Chips · beat the Defense to 21 · Blackjack pays 3:2.</li>
+          <li><strong>⚡ HARD:</strong> Defense stands on 18 · +25% on winning profits.</li>
           <li><strong>🎨 SHOP:</strong> 🪙 Chips buy themes · 🏆 Daily Trophies buy rank badges.</li>
         </ul>
         <button id="btn-start-playing" class="btn-next-wide" type="button">LET'S GO 🃏</button>
@@ -218,6 +258,7 @@
       <div class="modal-head">
         <h2 id="shop-title">🎨 SHOP</h2>
         <div class="shop-head-right">
+          <button id="btn-shop-spin" class="spin-pill mono" type="button" title="Daily Bonus Spin">🎰 SPIN</button>
           <span class="shop-balance mono" title="Chips: buy Table Themes &amp; Card Backs"><span aria-hidden="true">🪙</span> <strong id="shop-balance">0</strong></span><span class="shop-balance mono shop-balance-trophies" title="Trophies: buy Rank Badges (earned only in Daily 21)"><span aria-hidden="true">🏆</span> <strong id="shop-trophies">0</strong></span>
           <button id="btn-close-shop" class="ctrl-pill" type="button" aria-label="Close Shop">✕</button>
         </div>
@@ -226,7 +267,7 @@
         <button id="shop-tab-themes" class="shop-tab mono active" role="tab" aria-selected="true" type="button">TABLE THEMES &amp; CARD BACKS</button>
         <button id="shop-tab-badges" class="shop-tab mono" role="tab" aria-selected="false" type="button">RANK BADGES</button>
       </div>
-      <p class="shop-earn mono">🪙 CHIPS: THEMES · BLACKJACK WIN +100 · BJ +150 · 2× DOUBLE · +25 HARD · DAILY +100/+75/+50<br />🏆 TROPHIES: RANK BADGES · DAILY 21 ONLY · PERFECT +3 · 18–20 +2 · PLAYED +1</p>
+      <p class="shop-earn mono">🪙 CHIPS: THEMES · BLACKJACK BET &amp; WIN +1× · BJ 3:2 · DAILY SPIN · DAILY +100/+75/+50<br />🏆 TROPHIES: RANK BADGES · DAILY 21 ONLY · PERFECT +3 · 18–20 +2 · PLAYED +1</p>
       <div id="shop-themes" class="shop-section" role="tabpanel">
         <div class="shop-sub mono">CORE THEMES</div>
         <div id="shop-core-grid" class="shop-grid"></div>

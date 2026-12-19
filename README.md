@@ -33,9 +33,25 @@ Real Blackjack to 21 against the Defense with the mixed-stat deck.
 - You get 2 face-up cards. The Defense gets 1 face-up card and 1 hidden Hole Card. Open with exactly 21 and it's a **Natural Blackjack**.
 - **HIT:** pick 1 of 2 blind cards (the number is hidden, the stat badge is visible). The card you didn't pick reveals what you dodged. Hit exactly 21 and you auto-Stand.
 - **STAND:** lock your hand. The Defense flips its Hole Card and draws until 17+ (18+ in Hard Mode), or busts at 22+.
-- **DOUBLE (2×):** on your opening 2 cards, double your stakes for 1 final blind card, then auto-Stand.
-- **Hard Mode (⚡):** the Defense stands on 18, and every win or Blackjack earns +25 bonus.
-- Tracks your streak and points.
+- **DOUBLE (2×):** on your opening 2 cards, double your bet for 1 final blind card, then auto-Stand. Only available if your Chips cover the extra bet.
+- **Hard Mode (⚡):** the Defense stands on 18, and winning profits get a +25% bonus (HARD +25%).
+- Tracks your win streak and **Best Bankroll**.
+
+### 🪙 Chip betting
+
+- Pick a bet with the chip pills **25 · 50 · 100 · 250 · ALL IN**, then tap **DEAL**. Your last bet is remembered, so the next deal is still one tap. Pills above your balance are disabled.
+- The bet is taken from your Chips when you deal, and the table shows it (for example `BET 100 🪙`, or `BET 200 🪙 (2×)` after a Double).
+- **Win:** +1× bet profit. **Natural or 2-card+ Blackjack (21):** 3:2, +1.5× bet (rounded). **Push:** bet returned. **Loss or Bust:** you lose the bet.
+- **Double** doubles the bet, so you win double or lose double.
+- **Hard Mode:** winning profits ×1.25 (rounded), for example +125 🪙 on a 100 win or +188 🪙 on a 100 Blackjack.
+- New players start with **500 🪙**. If you drop below 25 🪙 between hands, a **FREE REBUY +250 🪙** button appears so you can keep playing.
+- If you reload in the middle of a hand, the hand isn't resumed and your bet is refunded.
+- Betting uses 🪙 Chips only. 🏆 Trophies never change in Blackjack.
+
+## 🎰 Daily Bonus Spin
+
+- One free spin per day. It opens automatically after you close How to Play if today's spin is unused, and a **🎰 SPIN** button in the Blackjack status line and the Shop header opens it too. Closing it with **LATER** keeps today's spin available.
+- Three reels spin and stop left to right. Prizes are Chips only: +100, +150, +250, +400, +500, or a rare **+1,000 🪙 JACKPOT**. It never awards 🏆 Trophies.
 
 ### Fair deck
 
@@ -49,10 +65,15 @@ Balances are saved in your browser. Existing single-currency points carry over a
 
 | Source | Chips |
 | --- | --- |
-| Blackjack win | +100 🪙 |
-| Blackjack (21) | +150 🪙 |
-| Double | 2× |
-| Hard Mode win bonus | +25 🪙 |
+| Starting bankroll (new players) | 500 🪙 |
+| Blackjack win | +1× bet profit (bet returned) |
+| Blackjack (21) | 3:2, +1.5× bet profit |
+| Blackjack push | 0 (bet returned) |
+| Blackjack loss or Bust | −1× bet |
+| Double | bet doubled |
+| Hard Mode | winning profits +25% |
+| Free rebuy (below 25 🪙) | +250 🪙 |
+| Daily Bonus Spin | +100 to +1,000 🪙, once per day |
 | Daily 21: Perfect 21 | +100 🪙 |
 | Daily 21: 18–20 | +75 🪙 |
 | Daily 21: 17 or less, or Bust | +50 🪙 |
@@ -81,3 +102,7 @@ Balances are saved in your browser. Existing single-currency points carry over a
 | Career Pro Bowls | 36 |
 
 Sources: nflverse regular-season player stats and game results (1999–2025), and Pro-Football-Reference Pro Bowl counts (via nflverse draft data), cross-checked with Wikipedia.
+
+## Credits
+
+Built by [@RitzNshhh](https://x.com/RitzNshhh) · Follow on X.
