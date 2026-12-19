@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;" />
   <meta name="theme-color" content="#090D16" />
-  <title>4TH &amp; GOAL — NFL Stat-Cap Blackjack</title>
-  <meta name="description" content="Beat the Defense without busting the NFL stat cap. Hit for blind NFL player-seasons, Stand to flip the hole card, or Double Down for 2x stakes." />
-  <meta property="og:title" content="4TH &amp; GOAL — NFL Stat-Cap Blackjack" />
-  <meta property="og:description" content="Beat the Defense without busting the cap. Hit for blind NFL player-seasons, Stand to flip the hole card, or Double Down for 2x stakes." />
+  <title>4TH &amp; GOAL — Hit 21 with Real NFL Stats</title>
+  <meta name="description" content="NFL Blackjack to 21 with real NFL TDs, sacks, team wins and Pro Bowls. Hit blind, Stand on 17+, or Double Down. 21 = Blackjack, 22+ = Bust." />
+  <meta property="og:title" content="4TH &amp; GOAL — Hit 21 with Real NFL Stats" />
+  <meta property="og:description" content="Beat the Defense to 21 without busting. Real NFL TDs, Sacks, Team Wins &amp; Pro Bowls — Hit blind, Stand, or Double Down." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ritznshhh.github.io/fourth-and-goal-nfl/" />
   <meta property="og:image" content="https://ritznshhh.github.io/fourth-and-goal-nfl/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="4TH &amp; GOAL — NFL Stat-Cap Blackjack" />
+  <meta property="og:image:alt" content="4TH &amp; GOAL — Hit 21 with Real NFL Stats" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://ritznshhh.github.io/fourth-and-goal-nfl/og-image.png" />
-  <meta name="twitter:title" content="4TH &amp; GOAL — NFL Stat-Cap Blackjack" />
-  <meta name="twitter:description" content="Beat the Defense without busting the NFL stat cap. Hit, Stand, or Double Down 2x." />
+  <meta name="twitter:title" content="4TH &amp; GOAL — Hit 21 with Real NFL Stats" />
+  <meta name="twitter:description" content="NFL Blackjack to 21 with real NFL stats. 21 = Blackjack, 22+ = Bust. Defense stands on 17." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090D16'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' transform='rotate(-32 32 32)' fill='%23A0522D' stroke='%23E8FF47' stroke-width='3'/%3E%3Cpath d='M25 27l14 10M29 24l-2 4M33 27l-2 4M37 30l-2 4' stroke='%23F8FAFC' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +36,7 @@
           <button id="btn-mode-daily" class="mode-btn active" role="tab" aria-selected="true">Daily</button>
           <button id="btn-mode-endless" class="mode-btn" role="tab" aria-selected="false">Endless</button>
         </div>
-        <button id="btn-hard" class="ctrl-pill mono" aria-pressed="false" title="Hard Mode: 97% BJ, Defense stands on 82%, +25 bonus">⚡</button>
+        <button id="btn-hard" class="ctrl-pill mono" aria-pressed="false" title="Hard Mode: Defense stands on 18, +25 bonus">⚡</button>
         <button id="btn-sound" class="ctrl-pill" aria-pressed="true" aria-label="Sound on" title="Toggle sound">🔊</button>
         <button id="btn-help" class="ctrl-pill" aria-label="How to Play" title="How to Play">?</button>
       </div>
@@ -44,32 +44,36 @@
 
     <div id="cat-filter-bar" class="cat-filter-bar hidden" role="group" aria-label="Stat Category Filter">
       <button class="filter-chip active mono" data-cat="all">ALL</button>
-      <button class="filter-chip mono" data-cat="rec_yds">REC YDS</button>
-      <button class="filter-chip mono" data-cat="rush_yds">RUSH YDS</button>
-      <button class="filter-chip mono" data-cat="pass_yds">PASS YDS</button>
-      <button class="filter-chip mono" data-cat="pass_td">PASS TD</button>
-      <button class="filter-chip mono" data-cat="rec">REC</button>
       <button class="filter-chip mono" data-cat="rush_td">RUSH TD</button>
+      <button class="filter-chip mono" data-cat="rec_td">REC TD</button>
+      <button class="filter-chip mono" data-cat="sacks">SACKS</button>
+      <button class="filter-chip mono" data-cat="team_wins">TEAM WINS</button>
+      <button class="filter-chip mono" data-cat="pro_bowls">PRO BOWLS</button>
     </div>
 
     <main id="game-main" class="game-main">
       <div id="cap-strip" class="cap-strip">
         <div class="cap-strip-top">
           <div class="cap-left">
-            <span id="cat-pill" class="cat-pill mono">RECEIVING YARDS</span>
+            <span id="cat-pill" class="cat-pill mono">RUSHING TDS</span>
             <span id="hand-badge" class="hand-badge mono">HAND 1/3</span>
           </div>
           <div class="cap-right mono">
             <span id="streak-chip" class="streak-chip" title="Streak">🔥 0</span>
-            <span id="cap-readout" class="cap-readout">CAP 4,800</span>
+            <span id="cap-readout" class="cap-readout">TARGET: 21</span>
           </div>
         </div>
       </div>
 
       <section id="felt-table" class="felt-table" aria-live="polite">
+        <div id="dataset-notice" class="dataset-notice hidden">
+          <div class="dn-title">TABLE NOT DEALT YET</div>
+          <div class="dn-sub">The verified NFL card deck is being finalized. Check back soon.</div>
+        </div>
+
         <div class="hand-zone defense-zone">
           <div class="zone-header">
-            <span class="zone-title mono">DEFENSE · <span id="def-rule-label">STANDS 78%</span></span>
+            <span class="zone-title mono">DEFENSE · <span id="def-rule-label">STANDS ON 17</span></span>
             <span id="def-score-pill" class="score-pill mono">0 + ?</span>
           </div>
           <div id="def-cards" class="cards-row" aria-label="Defense cards"></div>
@@ -78,25 +82,23 @@
         <div class="center-band">
           <div class="line21-pill">
             <div class="line21-top mono">
-              <span class="line21-title">THE 21 LINE</span>
-              <span id="line21-helper" class="line21-helper">0 / 4,800 (0%)</span>
+              <span id="line21-cat" class="line21-title">YOUR HAND</span>
+              <span id="line21-helper" class="line21-helper">0 / 21 · TARGET: 21</span>
             </div>
             <div class="line21-bar">
-              <div id="line21-bj" class="line21-bj"></div>
-              <div class="line21-bust"></div>
               <div id="line21-fill" class="line21-fill"></div>
-              <div id="line21-def-tick" class="line21-def-tick" title="Defense visible total"></div>
+              <div id="line21-stand-tick" class="line21-stand-tick" title="Defense stand line"></div>
+              <div class="line21-target" title="21 = Blackjack"></div>
             </div>
             <div class="line21-ticks mono">
-              <span>0%</span>
-              <span id="tick-stand">DEF 78%</span>
-              <span id="tick-bj" class="t-bj">95% BJ</span>
-              <span class="t-bust">100%</span>
+              <span>0</span>
+              <span id="line21-rule">21 = BLACKJACK · 22+ = BUST</span>
+              <span class="t-bj">21</span>
             </div>
           </div>
 
           <div class="table-arc">
-            <span id="arc-text" class="arc-text mono">DEFENSE STANDS ON 78% · HIT OR STAND · OVER CAP = BUST</span>
+            <span id="arc-text" class="arc-text mono">DEFENSE STANDS ON 17 · HIT OR STAND · 22+ = BUST</span>
           </div>
 
           <div id="outcome-stamp" class="outcome-stamp hidden"></div>
@@ -105,7 +107,7 @@
         <div class="hand-zone player-zone">
           <div class="zone-header">
             <span class="zone-title mono">YOUR HAND <span id="double-tag" class="double-tag hidden">2× DOUBLE</span></span>
-            <span id="player-score-pill" class="score-pill player-pill mono">0 / 4,800</span>
+            <span id="player-score-pill" class="score-pill player-pill mono">0 / 21</span>
           </div>
           <div id="player-cards" class="cards-row" aria-label="Your cards"></div>
         </div>
@@ -122,7 +124,7 @@
       <div id="action-rail" class="action-rail">
         <button id="btn-hit" class="btn-act btn-hit" type="button">
           <span class="act-label">HIT</span>
-          <span class="act-sub mono">BLIND PICK</span>
+          <span class="act-sub mono">BLIND DRAW</span>
         </button>
         <button id="btn-stand" class="btn-act btn-stand" type="button">
           <span class="act-label">STAND</span>
@@ -130,7 +132,7 @@
         </button>
         <button id="btn-double" class="btn-act btn-double" type="button">
           <span class="act-label">DOUBLE</span>
-          <span class="act-sub mono">2× · 1 CARD</span>
+          <span class="act-sub mono">2× STAKES</span>
         </button>
       </div>
 
@@ -141,7 +143,7 @@
       <section id="summary-card" class="summary-card hidden">
         <div class="summary-head">
           <div id="summary-kicker" class="summary-kicker mono">DAILY 3-HAND FINAL</div>
-          <div id="summary-score" class="summary-score">3/3 HANDS · +450 PTS</div>
+          <div id="summary-score" class="summary-score">0/3 HANDS · +0 PTS</div>
           <div id="summary-sub" class="summary-sub">🔥 Daily Streak: 1</div>
         </div>
         <div id="summary-hands" class="summary-hands"></div>
@@ -154,9 +156,9 @@
     </main>
 
     <footer class="app-footer mono">
-      <span>177 VERIFIED NFL SEASONS (1984–2025)</span>
+      <span id="footer-count">192 VERIFIED NFL STAT CARDS</span>
       <span>·</span>
-      <span>ESPN &amp; PRO-FOOTBALL-REFERENCE</span>
+      <span>21 = BLACKJACK · 22+ = BUST</span>
     </footer>
   </div>
 
@@ -167,18 +169,18 @@
         <button id="btn-close-help" class="ctrl-pill" type="button" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-        <p class="modal-lead">Classic Blackjack with real NFL stats. Beat the <strong>Defense</strong> without going over the Stat Cap ("The 21 Line").</p>
+        <p class="modal-lead">Real Blackjack with real NFL stats. Get closer to <strong>21</strong> than the Defense without going over. <strong>21 = Blackjack · 22+ = Bust.</strong></p>
         <ul class="rules-list">
-          <li><strong>The Deal:</strong> You get 2 face-up NFL player-seasons. Defense gets 1 face-up + 1 hidden <strong>Hole Card</strong>.</li>
-          <li><strong>HIT:</strong> Pick 1 of 2 <strong>blind</strong> NFL player-seasons (Name, Team, Year — stat hidden!). Unpicked card flashes what you dodged.</li>
-          <li><strong>STAND:</strong> Lock your hand. Defense flips its Hole Card and draws until <strong id="help-stand-pct">78%</strong>+ of Cap (or busts!).</li>
-          <li><strong>DOUBLE (2×):</strong> On your opening 2 cards, double stakes for 1 final blind card and auto-Stand.</li>
+          <li><strong>The Deal:</strong> You get 2 face-up NFL stat cards. Defense gets 1 face-up card + 1 hidden <strong>Hole Card</strong>. Open with exactly 21 and it's a <strong>Natural Blackjack</strong>.</li>
+          <li><strong>HIT:</strong> Pick 1 of 2 <strong>blind</strong> cards (the number is hidden). The card you didn't pick reveals what you dodged. Hit exactly 21 and you auto-Stand.</li>
+          <li><strong>STAND:</strong> Lock your hand. Defense flips its Hole Card and draws until <strong id="help-stand">17</strong>+ (or busts at 22+).</li>
+          <li><strong>DOUBLE (2×):</strong> On your opening 2 cards, double your stakes for 1 final blind card, then auto-Stand.</li>
         </ul>
         <div class="scoring-grid mono">
-          <div class="sc-row"><span id="sc-bj-range" class="sc-badge bj">95–100%</span><span>BLACKJACK · <strong id="sc-bj-pts">+150</strong> (2× +300)</span></div>
+          <div class="sc-row"><span class="sc-badge bj">21</span><span>BLACKJACK · <strong id="sc-bj-pts">+150</strong> (2× +300)</span></div>
           <div class="sc-row"><span class="sc-badge win">BEAT DEF</span><span>WIN HAND · <strong id="sc-win-pts">+100</strong> (2× +200)</span></div>
-          <div class="sc-row"><span class="sc-badge push">TIE DEF</span><span>PUSH · <strong>0 PTS</strong></span></div>
-          <div class="sc-row"><span class="sc-badge bust">&gt; 100%</span><span>BUST · <strong>0 PTS</strong></span></div>
+          <div class="sc-row"><span class="sc-badge push">TIE</span><span>PUSH · <strong>0 PTS</strong></span></div>
+          <div class="sc-row"><span class="sc-badge bust">22+</span><span>BUST · <strong>0 PTS</strong></span></div>
         </div>
         <button id="btn-start-playing" class="btn-next-wide" type="button">DEAL ME IN 🃏</button>
       </div>

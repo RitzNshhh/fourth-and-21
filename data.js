@@ -1,7 +1,10 @@
-// 4TH & GOAL v3 — Verified NFL Single-Season Dataset (177 seasons, 1984-2025)
-// Verified from ESPN (2023-2025 regular-season leaderboards)
-// and Pro-Football-Reference / Wikipedia NFL season & annual leaderboards (1984-2022).
+// 4TH & GOAL — Literal-21 Verified NFL Dataset (v21-v1)
+// 100% verified from nflverse (1999-2025 regular-season player stats & games.csv)
+// and Pro-Football-Reference (nflverse draft_picks.csv) cross-checked with Wikipedia.
 window.FOURTH_AND_GOAL_DATA = {
+  "version": "21-v1",
+  "target": 21,
+  "dealerStand": 17,
   "teamColors": {
     "ARI": "#97233F",
     "ATL": "#A71930",
@@ -30,1488 +33,20 @@ window.FOURTH_AND_GOAL_DATA = {
     "NYJ": "#125740",
     "PHI": "#004C54",
     "PIT": "#FFB612",
-    "SD": "#0080C6",
     "SEA": "#69BE28",
     "SF": "#AA0000",
     "TB": "#D50A0A",
     "TEN": "#4B92DB",
-    "WSH": "#773141"
+    "WAS": "#773141"
   },
   "categories": [
     {
-      "id": "rec_yds",
-      "name": "Receiving Yards",
-      "shortName": "Rec Yds",
-      "unit": "yds",
-      "target": 4800,
-      "players": [
-        {
-          "name": "Calvin Johnson",
-          "pos": "WR",
-          "team": "DET",
-          "year": 2012,
-          "val": 1964,
-          "tier": "high",
-          "note": "All-time NFL single-season record (16 games)"
-        },
-        {
-          "name": "Cooper Kupp",
-          "pos": "WR",
-          "team": "LAR",
-          "year": 2021,
-          "val": 1947,
-          "tier": "high",
-          "note": "Receiving Triple Crown & Super Bowl LVI MVP"
-        },
-        {
-          "name": "Julio Jones",
-          "pos": "WR",
-          "team": "ATL",
-          "year": 2015,
-          "val": 1871,
-          "tier": "high",
-          "note": "Led NFL in yards; tied for the receptions lead (136)"
-        },
-        {
-          "name": "Jerry Rice",
-          "pos": "WR",
-          "team": "SF",
-          "year": 1995,
-          "val": 1848,
-          "tier": "high",
-          "note": "Hall of Fame peak at age 33"
-        },
-        {
-          "name": "Justin Jefferson",
-          "pos": "WR",
-          "team": "MIN",
-          "year": 2022,
-          "val": 1809,
-          "tier": "high",
-          "note": "2022 NFL Offensive Player of the Year"
-        },
-        {
-          "name": "Tyreek Hill",
-          "pos": "WR",
-          "team": "MIA",
-          "year": 2023,
-          "val": 1799,
-          "tier": "high",
-          "note": "Led NFL in yards across just 16 games"
-        },
-        {
-          "name": "Jaxon Smith-Njigba",
-          "pos": "WR",
-          "team": "SEA",
-          "year": 2025,
-          "val": 1793,
-          "tier": "high",
-          "note": "2025 NFL receiving yards champion"
-        },
-        {
-          "name": "CeeDee Lamb",
-          "pos": "WR",
-          "team": "DAL",
-          "year": 2023,
-          "val": 1749,
-          "tier": "high",
-          "note": "135 catches in First-Team All-Pro season"
-        },
-        {
-          "name": "Michael Thomas",
-          "pos": "WR",
-          "team": "NO",
-          "year": 2019,
-          "val": 1725,
-          "tier": "high",
-          "note": "OPOY with NFL-record 149 receptions"
-        },
-        {
-          "name": "Puka Nacua",
-          "pos": "WR",
-          "team": "LAR",
-          "year": 2025,
-          "val": 1715,
-          "tier": "high",
-          "note": "129 catches in 2025 for the Rams"
-        },
-        {
-          "name": "Ja'Marr Chase",
-          "pos": "WR",
-          "team": "CIN",
-          "year": 2024,
-          "val": 1708,
-          "tier": "high",
-          "note": "2024 NFL Receiving Triple Crown winner"
-        },
-        {
-          "name": "Stefon Diggs",
-          "pos": "WR",
-          "team": "BUF",
-          "year": 2020,
-          "val": 1535,
-          "tier": "mid",
-          "note": "Led NFL in first season with Buffalo"
-        },
-        {
-          "name": "Justin Jefferson",
-          "pos": "WR",
-          "team": "MIN",
-          "year": 2024,
-          "val": 1533,
-          "tier": "mid",
-          "note": "103 catches and 10 TDs in 2024"
-        },
-        {
-          "name": "Amon-Ra St. Brown",
-          "pos": "WR",
-          "team": "DET",
-          "year": 2023,
-          "val": 1515,
-          "tier": "mid",
-          "note": "First-Team All-Pro slot powerhouse"
-        },
-        {
-          "name": "George Pickens",
-          "pos": "WR",
-          "team": "DAL",
-          "year": 2025,
-          "val": 1429,
-          "tier": "mid",
-          "note": "Breakout 2025 season in Dallas"
-        },
-        {
-          "name": "Brandon Aiyuk",
-          "pos": "WR",
-          "team": "SF",
-          "year": 2023,
-          "val": 1342,
-          "tier": "mid",
-          "note": "Hyper-efficient 17.9 yards per catch"
-        },
-        {
-          "name": "Brian Thomas Jr.",
-          "pos": "WR",
-          "team": "JAX",
-          "year": 2024,
-          "val": 1282,
-          "tier": "mid",
-          "note": "Explosive rookie WR1 campaign"
-        },
-        {
-          "name": "Drake London",
-          "pos": "WR",
-          "team": "ATL",
-          "year": 2024,
-          "val": 1271,
-          "tier": "mid",
-          "note": "100 catches in breakout 2024"
-        },
-        {
-          "name": "Keenan Allen",
-          "pos": "WR",
-          "team": "LAC",
-          "year": 2023,
-          "val": 1243,
-          "tier": "mid",
-          "note": "108 receptions in just 13 games"
-        },
-        {
-          "name": "Jerry Jeudy",
-          "pos": "WR",
-          "team": "CLE",
-          "year": 2024,
-          "val": 1229,
-          "tier": "mid",
-          "note": "Career-high yardage in Cleveland"
-        },
-        {
-          "name": "Brock Bowers",
-          "pos": "TE",
-          "team": "LV",
-          "year": 2024,
-          "val": 1194,
-          "tier": "low",
-          "note": "Rookie tight end reception record (112)"
-        },
-        {
-          "name": "Chris Olave",
-          "pos": "WR",
-          "team": "NO",
-          "year": 2023,
-          "val": 1123,
-          "tier": "low",
-          "note": "Second straight 1,000-yard season"
-        },
-        {
-          "name": "Nico Collins",
-          "pos": "WR",
-          "team": "HOU",
-          "year": 2025,
-          "val": 1117,
-          "tier": "low",
-          "note": "Houston's go-to alpha receiver"
-        },
-        {
-          "name": "George Kittle",
-          "pos": "TE",
-          "team": "SF",
-          "year": 2024,
-          "val": 1106,
-          "tier": "low",
-          "note": "All-Pro tight end efficiency"
-        },
-        {
-          "name": "Zay Flowers",
-          "pos": "WR",
-          "team": "BAL",
-          "year": 2024,
-          "val": 1059,
-          "tier": "low",
-          "note": "Pro Bowl WR1 in Baltimore"
-        },
-        {
-          "name": "Chris Godwin Jr.",
-          "pos": "WR",
-          "team": "TB",
-          "year": 2023,
-          "val": 1024,
-          "tier": "low",
-          "note": "Reliable chain-mover in Tampa"
-        },
-        {
-          "name": "Courtland Sutton",
-          "pos": "WR",
-          "team": "DEN",
-          "year": 2025,
-          "val": 1017,
-          "tier": "low",
-          "note": "Denver's contested-catch leader"
-        },
-        {
-          "name": "A.J. Brown",
-          "pos": "WR",
-          "team": "PHI",
-          "year": 2025,
-          "val": 1003,
-          "tier": "low",
-          "note": "Cleared 1,000 yards by 3 in 2025"
-        },
-        {
-          "name": "DK Metcalf",
-          "pos": "WR",
-          "team": "SEA",
-          "year": 2024,
-          "val": 992,
-          "tier": "low",
-          "note": "Finished 8 yards shy of 1,000"
-        },
-        {
-          "name": "T.J. Hockenson",
-          "pos": "TE",
-          "team": "MIN",
-          "year": 2023,
-          "val": 960,
-          "tier": "low",
-          "note": "95 catches before late-season injury"
-        },
-        {
-          "name": "Jaylen Waddle",
-          "pos": "WR",
-          "team": "MIA",
-          "year": 2025,
-          "val": 910,
-          "tier": "low",
-          "note": "Speed threat in Miami's passing game"
-        },
-        {
-          "name": "Jordan Addison",
-          "pos": "WR",
-          "team": "MIN",
-          "year": 2024,
-          "val": 875,
-          "tier": "low",
-          "note": "Dynamic WR2 opposite Justin Jefferson"
-        },
-        {
-          "name": "Tyler Warren",
-          "pos": "TE",
-          "team": "IND",
-          "year": 2025,
-          "val": 817,
-          "tier": "low",
-          "note": "Standout rookie TE season in Indy"
-        },
-        {
-          "name": "A.J. Brown",
-          "pos": "WR",
-          "team": "TEN",
-          "year": 2020,
-          "val": 1075,
-          "tier": "low",
-          "note": "70 catches, 1,075 yards & 11 TDs in 14 games"
-        },
-        {
-          "name": "A.J. Brown",
-          "pos": "WR",
-          "team": "PHI",
-          "year": 2022,
-          "val": 1496,
-          "tier": "mid",
-          "note": "88 catches, 1,496 yards & 11 TDs in his Eagles debut"
-        },
-        {
-          "name": "Ja'Marr Chase",
-          "pos": "WR",
-          "team": "CIN",
-          "year": 2025,
-          "val": 1412,
-          "tier": "mid",
-          "note": "1,412 yards and 125 catches in 16 games"
-        }
-      ]
-    },
-    {
-      "id": "rush_yds",
-      "name": "Rushing Yards",
-      "shortName": "Rush Yds",
-      "unit": "yds",
-      "target": 5000,
-      "players": [
-        {
-          "name": "Eric Dickerson",
-          "pos": "RB",
-          "team": "LAR",
-          "year": 1984,
-          "val": 2105,
-          "tier": "high",
-          "note": "All-time NFL single-season rushing record"
-        },
-        {
-          "name": "Adrian Peterson",
-          "pos": "RB",
-          "team": "MIN",
-          "year": 2012,
-          "val": 2097,
-          "tier": "high",
-          "note": "NFL MVP, 9 yards shy of Dickerson's record"
-        },
-        {
-          "name": "Jamal Lewis",
-          "pos": "RB",
-          "team": "BAL",
-          "year": 2003,
-          "val": 2066,
-          "tier": "high",
-          "note": "2003 OPOY — ran for 295 in one game vs CLE"
-        },
-        {
-          "name": "Barry Sanders",
-          "pos": "RB",
-          "team": "DET",
-          "year": 1997,
-          "val": 2053,
-          "tier": "high",
-          "note": "NFL Co-MVP with 14 straight 100-yd games"
-        },
-        {
-          "name": "Derrick Henry",
-          "pos": "RB",
-          "team": "TEN",
-          "year": 2020,
-          "val": 2027,
-          "tier": "high",
-          "note": "King Henry's 2,000-yard OPOY crown in Tennessee"
-        },
-        {
-          "name": "Terrell Davis",
-          "pos": "RB",
-          "team": "DEN",
-          "year": 1998,
-          "val": 2008,
-          "tier": "high",
-          "note": "NFL MVP & Super Bowl XXXIII champion"
-        },
-        {
-          "name": "Chris Johnson",
-          "pos": "RB",
-          "team": "TEN",
-          "year": 2009,
-          "val": 2006,
-          "tier": "high",
-          "note": "CJ2K — NFL-record 2,509 scrimmage yards"
-        },
-        {
-          "name": "Saquon Barkley",
-          "pos": "RB",
-          "team": "PHI",
-          "year": 2024,
-          "val": 2005,
-          "tier": "high",
-          "note": "2024 OPOY in first season with Philadelphia"
-        },
-        {
-          "name": "Derrick Henry",
-          "pos": "RB",
-          "team": "BAL",
-          "year": 2024,
-          "val": 1921,
-          "tier": "high",
-          "note": "5.9 YPC & 16 TDs at age 30 in Baltimore"
-        },
-        {
-          "name": "Jonathan Taylor",
-          "pos": "RB",
-          "team": "IND",
-          "year": 2021,
-          "val": 1811,
-          "tier": "high",
-          "note": "Led NFL in rushing yards and TDs (18)"
-        },
-        {
-          "name": "Josh Jacobs",
-          "pos": "RB",
-          "team": "LV",
-          "year": 2022,
-          "val": 1653,
-          "tier": "high",
-          "note": "2022 NFL rushing champion"
-        },
-        {
-          "name": "James Cook III",
-          "pos": "RB",
-          "team": "BUF",
-          "year": 2025,
-          "val": 1621,
-          "tier": "high",
-          "note": "2025 NFL rushing yards champion"
-        },
-        {
-          "name": "Jonathan Taylor",
-          "pos": "RB",
-          "team": "IND",
-          "year": 2025,
-          "val": 1585,
-          "tier": "mid",
-          "note": "1,585 yards and NFL-high 18 rushing TDs"
-        },
-        {
-          "name": "Bijan Robinson",
-          "pos": "RB",
-          "team": "ATL",
-          "year": 2025,
-          "val": 1478,
-          "tier": "mid",
-          "note": "Back-to-back 1,450+ yard seasons"
-        },
-        {
-          "name": "Christian McCaffrey",
-          "pos": "RB",
-          "team": "SF",
-          "year": 2023,
-          "val": 1459,
-          "tier": "mid",
-          "note": "2023 NFL Offensive Player of the Year"
-        },
-        {
-          "name": "Bijan Robinson",
-          "pos": "RB",
-          "team": "ATL",
-          "year": 2024,
-          "val": 1456,
-          "tier": "mid",
-          "note": "1,456 yards and 14 TDs in year two"
-        },
-        {
-          "name": "Jahmyr Gibbs",
-          "pos": "RB",
-          "team": "DET",
-          "year": 2024,
-          "val": 1412,
-          "tier": "mid",
-          "note": "Explosive 5.6 YPC in Detroit"
-        },
-        {
-          "name": "De'Von Achane",
-          "pos": "RB",
-          "team": "MIA",
-          "year": 2025,
-          "val": 1350,
-          "tier": "mid",
-          "note": "Home-run speed in Miami's backfield"
-        },
-        {
-          "name": "Javonte Williams",
-          "pos": "RB",
-          "team": "DAL",
-          "year": 2025,
-          "val": 1201,
-          "tier": "mid",
-          "note": "Resurgent 1,200-yard season in Dallas"
-        },
-        {
-          "name": "Chuba Hubbard",
-          "pos": "RB",
-          "team": "CAR",
-          "year": 2024,
-          "val": 1195,
-          "tier": "mid",
-          "note": "Workhorse breakout in Carolina"
-        },
-        {
-          "name": "Kyren Williams",
-          "pos": "RB",
-          "team": "LAR",
-          "year": 2023,
-          "val": 1144,
-          "tier": "mid",
-          "note": "1,144 yards in just 12 games"
-        },
-        {
-          "name": "Tony Pollard",
-          "pos": "RB",
-          "team": "TEN",
-          "year": 2025,
-          "val": 1082,
-          "tier": "low",
-          "note": "Second straight 1,000-yard year in Tennessee"
-        },
-        {
-          "name": "D'Andre Swift",
-          "pos": "RB",
-          "team": "PHI",
-          "year": 2023,
-          "val": 1049,
-          "tier": "low",
-          "note": "Pro Bowl year behind Philly's O-line"
-        },
-        {
-          "name": "Chase Brown",
-          "pos": "RB",
-          "team": "CIN",
-          "year": 2025,
-          "val": 1019,
-          "tier": "low",
-          "note": "First 1,000-yard season in Cincinnati"
-        },
-        {
-          "name": "David Montgomery",
-          "pos": "RB",
-          "team": "DET",
-          "year": 2023,
-          "val": 1015,
-          "tier": "low",
-          "note": "13 rushing TDs in Detroit debut"
-        },
-        {
-          "name": "Bijan Robinson",
-          "pos": "RB",
-          "team": "ATL",
-          "year": 2023,
-          "val": 976,
-          "tier": "low",
-          "note": "Rookie campaign in Atlanta"
-        },
-        {
-          "name": "Devin Singletary",
-          "pos": "RB",
-          "team": "HOU",
-          "year": 2023,
-          "val": 898,
-          "tier": "low",
-          "note": "Led Texans rushing attack"
-        },
-        {
-          "name": "Jayden Daniels",
-          "pos": "QB",
-          "team": "WSH",
-          "year": 2024,
-          "val": 891,
-          "tier": "low",
-          "note": "NFL rookie QB rushing record"
-        },
-        {
-          "name": "Zack Moss",
-          "pos": "RB",
-          "team": "IND",
-          "year": 2023,
-          "val": 794,
-          "tier": "low",
-          "note": "Filled in strong for Indianapolis"
-        },
-        {
-          "name": "David Montgomery",
-          "pos": "RB",
-          "team": "DET",
-          "year": 2024,
-          "val": 775,
-          "tier": "low",
-          "note": "Split carries with Jahmyr Gibbs"
-        },
-        {
-          "name": "Zach Charbonnet",
-          "pos": "RB",
-          "team": "SEA",
-          "year": 2025,
-          "val": 730,
-          "tier": "low",
-          "note": "Seahawks physical runner"
-        },
-        {
-          "name": "Eddie George",
-          "pos": "RB",
-          "team": "TEN",
-          "year": 2000,
-          "val": 1509,
-          "tier": "mid",
-          "note": "403 carries for 1,509 yards in Tennessee"
-        }
-      ]
-    },
-    {
-      "id": "pass_yds",
-      "name": "Passing Yards",
-      "shortName": "Pass Yds",
-      "unit": "yds",
-      "target": 14000,
-      "players": [
-        {
-          "name": "Peyton Manning",
-          "pos": "QB",
-          "team": "DEN",
-          "year": 2013,
-          "val": 5477,
-          "tier": "high",
-          "note": "All-time NFL single-season passing record"
-        },
-        {
-          "name": "Drew Brees",
-          "pos": "QB",
-          "team": "NO",
-          "year": 2011,
-          "val": 5476,
-          "tier": "high",
-          "note": "1 yard shy of Manning's 2013 record"
-        },
-        {
-          "name": "Dan Marino",
-          "pos": "QB",
-          "team": "MIA",
-          "year": 1984,
-          "val": 5084,
-          "tier": "high",
-          "note": "First 5,000-yard passer in NFL history"
-        },
-        {
-          "name": "Joe Burrow",
-          "pos": "QB",
-          "team": "CIN",
-          "year": 2024,
-          "val": 4918,
-          "tier": "high",
-          "note": "2024 NFL passing yards & TD leader"
-        },
-        {
-          "name": "Tom Brady",
-          "pos": "QB",
-          "team": "NE",
-          "year": 2007,
-          "val": 4806,
-          "tier": "high",
-          "note": "16-0 regular season & MVP"
-        },
-        {
-          "name": "Matthew Stafford",
-          "pos": "QB",
-          "team": "LAR",
-          "year": 2025,
-          "val": 4707,
-          "tier": "high",
-          "note": "2025 NFL passing yards & TD leader"
-        },
-        {
-          "name": "Jared Goff",
-          "pos": "QB",
-          "team": "DET",
-          "year": 2024,
-          "val": 4629,
-          "tier": "high",
-          "note": "72.4% completion rate in 15-win season"
-        },
-        {
-          "name": "Tua Tagovailoa",
-          "pos": "QB",
-          "team": "MIA",
-          "year": 2023,
-          "val": 4624,
-          "tier": "high",
-          "note": "2023 NFL passing yards champion"
-        },
-        {
-          "name": "Jared Goff",
-          "pos": "QB",
-          "team": "DET",
-          "year": 2023,
-          "val": 4575,
-          "tier": "mid",
-          "note": "Led Lions to NFC Championship Game"
-        },
-        {
-          "name": "Jared Goff",
-          "pos": "QB",
-          "team": "DET",
-          "year": 2025,
-          "val": 4564,
-          "tier": "mid",
-          "note": "Third straight 4,500+ yard season"
-        },
-        {
-          "name": "Dak Prescott",
-          "pos": "QB",
-          "team": "DAL",
-          "year": 2025,
-          "val": 4552,
-          "tier": "mid",
-          "note": "30 passing TDs in 2025"
-        },
-        {
-          "name": "Dak Prescott",
-          "pos": "QB",
-          "team": "DAL",
-          "year": 2023,
-          "val": 4516,
-          "tier": "mid",
-          "note": "2023 NFL MVP runner-up"
-        },
-        {
-          "name": "Baker Mayfield",
-          "pos": "QB",
-          "team": "TB",
-          "year": 2024,
-          "val": 4500,
-          "tier": "mid",
-          "note": "4,500 yards on the nose + 41 TDs"
-        },
-        {
-          "name": "Drake Maye",
-          "pos": "QB",
-          "team": "NE",
-          "year": 2025,
-          "val": 4394,
-          "tier": "mid",
-          "note": "Huge Year 2 leap in New England"
-        },
-        {
-          "name": "Geno Smith",
-          "pos": "QB",
-          "team": "SEA",
-          "year": 2024,
-          "val": 4320,
-          "tier": "mid",
-          "note": "407 completions for Seattle"
-        },
-        {
-          "name": "Josh Allen",
-          "pos": "QB",
-          "team": "BUF",
-          "year": 2023,
-          "val": 4306,
-          "tier": "mid",
-          "note": "4,306 passing + 15 rushing TDs"
-        },
-        {
-          "name": "Patrick Mahomes",
-          "pos": "QB",
-          "team": "KC",
-          "year": 2023,
-          "val": 4183,
-          "tier": "mid",
-          "note": "Super Bowl LVIII champion"
-        },
-        {
-          "name": "Lamar Jackson",
-          "pos": "QB",
-          "team": "BAL",
-          "year": 2024,
-          "val": 4172,
-          "tier": "mid",
-          "note": "Career-high passing yards + 41 TDs"
-        },
-        {
-          "name": "Sam Darnold",
-          "pos": "QB",
-          "team": "SEA",
-          "year": 2025,
-          "val": 4048,
-          "tier": "mid",
-          "note": "4K yards in first Seattle season"
-        },
-        {
-          "name": "Baker Mayfield",
-          "pos": "QB",
-          "team": "TB",
-          "year": 2023,
-          "val": 4044,
-          "tier": "mid",
-          "note": "Pro Bowl revival in Tampa Bay"
-        },
-        {
-          "name": "Justin Herbert",
-          "pos": "QB",
-          "team": "LAC",
-          "year": 2024,
-          "val": 3870,
-          "tier": "mid",
-          "note": "Threw only 3 interceptions all year"
-        },
-        {
-          "name": "Jalen Hurts",
-          "pos": "QB",
-          "team": "PHI",
-          "year": 2023,
-          "val": 3858,
-          "tier": "mid",
-          "note": "Career-high passing yardage"
-        },
-        {
-          "name": "Matthew Stafford",
-          "pos": "QB",
-          "team": "LAR",
-          "year": 2024,
-          "val": 3762,
-          "tier": "low",
-          "note": "Guided Rams to NFC West crown"
-        },
-        {
-          "name": "Justin Herbert",
-          "pos": "QB",
-          "team": "LAC",
-          "year": 2025,
-          "val": 3727,
-          "tier": "low",
-          "note": "26 TDs in 2025"
-        },
-        {
-          "name": "Caleb Williams",
-          "pos": "QB",
-          "team": "CHI",
-          "year": 2024,
-          "val": 3541,
-          "tier": "low",
-          "note": "Rookie season in Chicago"
-        },
-        {
-          "name": "Jordan Love",
-          "pos": "QB",
-          "team": "GB",
-          "year": 2025,
-          "val": 3381,
-          "tier": "low",
-          "note": "Green Bay's franchise QB"
-        },
-        {
-          "name": "Cam Ward",
-          "pos": "QB",
-          "team": "TEN",
-          "year": 2025,
-          "val": 3169,
-          "tier": "low",
-          "note": "Titans rookie QB1 campaign"
-        },
-        {
-          "name": "Russell Wilson",
-          "pos": "QB",
-          "team": "DEN",
-          "year": 2023,
-          "val": 3070,
-          "tier": "low",
-          "note": "Final season in Denver"
-        },
-        {
-          "name": "Bryce Young",
-          "pos": "QB",
-          "team": "CAR",
-          "year": 2025,
-          "val": 3011,
-          "tier": "low",
-          "note": "First 3,000-yard NFL season"
-        },
-        {
-          "name": "Tua Tagovailoa",
-          "pos": "QB",
-          "team": "MIA",
-          "year": 2024,
-          "val": 2867,
-          "tier": "low",
-          "note": "Missed time with injury in 2024"
-        },
-        {
-          "name": "Tyler Shough",
-          "pos": "QB",
-          "team": "NO",
-          "year": 2025,
-          "val": 2384,
-          "tier": "low",
-          "note": "Rookie starting stint in New Orleans"
-        },
-        {
-          "name": "Derek Carr",
-          "pos": "QB",
-          "team": "NO",
-          "year": 2024,
-          "val": 2145,
-          "tier": "low",
-          "note": "10 starts before injury"
-        },
-        {
-          "name": "Steve McNair",
-          "pos": "QB",
-          "team": "TEN",
-          "year": 2003,
-          "val": 3215,
-          "tier": "low",
-          "note": "2003 NFL Co-MVP with the Titans"
-        }
-      ]
-    },
-    {
-      "id": "pass_td",
-      "name": "Passing TDs",
-      "shortName": "Pass TD",
-      "unit": "TD",
-      "target": 120,
-      "players": [
-        {
-          "name": "Peyton Manning",
-          "pos": "QB",
-          "team": "DEN",
-          "year": 2013,
-          "val": 55,
-          "tier": "high",
-          "note": "All-time NFL single-season TD record"
-        },
-        {
-          "name": "Tom Brady",
-          "pos": "QB",
-          "team": "NE",
-          "year": 2007,
-          "val": 50,
-          "tier": "high",
-          "note": "First 50-TD season in NFL history"
-        },
-        {
-          "name": "Peyton Manning",
-          "pos": "QB",
-          "team": "IND",
-          "year": 2004,
-          "val": 49,
-          "tier": "high",
-          "note": "Broke Marino's 20-year-old mark"
-        },
-        {
-          "name": "Dan Marino",
-          "pos": "QB",
-          "team": "MIA",
-          "year": 1984,
-          "val": 48,
-          "tier": "high",
-          "note": "Sophomore MVP air raid"
-        },
-        {
-          "name": "Drew Brees",
-          "pos": "QB",
-          "team": "NO",
-          "year": 2011,
-          "val": 46,
-          "tier": "high",
-          "note": "5,476 yards & 46 TDs"
-        },
-        {
-          "name": "Matthew Stafford",
-          "pos": "QB",
-          "team": "LAR",
-          "year": 2025,
-          "val": 46,
-          "tier": "high",
-          "note": "2025 NFL passing TD champion"
-        },
-        {
-          "name": "Joe Burrow",
-          "pos": "QB",
-          "team": "CIN",
-          "year": 2024,
-          "val": 43,
-          "tier": "high",
-          "note": "2024 NFL passing TD champion"
-        },
-        {
-          "name": "Baker Mayfield",
-          "pos": "QB",
-          "team": "TB",
-          "year": 2024,
-          "val": 41,
-          "tier": "high",
-          "note": "Career-high 41 TDs in Tampa Bay"
-        },
-        {
-          "name": "Lamar Jackson",
-          "pos": "QB",
-          "team": "BAL",
-          "year": 2024,
-          "val": 41,
-          "tier": "high",
-          "note": "41 TDs to only 4 interceptions"
-        },
-        {
-          "name": "Jared Goff",
-          "pos": "QB",
-          "team": "DET",
-          "year": 2024,
-          "val": 37,
-          "tier": "mid",
-          "note": "Career-high TD season in Detroit"
-        },
-        {
-          "name": "Sam Darnold",
-          "pos": "QB",
-          "team": "MIN",
-          "year": 2024,
-          "val": 35,
-          "tier": "mid",
-          "note": "Pro Bowl breakout in Minnesota"
-        },
-        {
-          "name": "Jared Goff",
-          "pos": "QB",
-          "team": "DET",
-          "year": 2025,
-          "val": 34,
-          "tier": "mid",
-          "note": "Runner-up in 2025 passing TDs"
-        },
-        {
-          "name": "Drake Maye",
-          "pos": "QB",
-          "team": "NE",
-          "year": 2025,
-          "val": 31,
-          "tier": "mid",
-          "note": "31 TDs in Year 2 with New England"
-        },
-        {
-          "name": "Dak Prescott",
-          "pos": "QB",
-          "team": "DAL",
-          "year": 2025,
-          "val": 30,
-          "tier": "mid",
-          "note": "30 TDs & 4,552 yards in 2025"
-        },
-        {
-          "name": "Aaron Rodgers",
-          "pos": "QB",
-          "team": "NYJ",
-          "year": 2024,
-          "val": 28,
-          "tier": "mid",
-          "note": "Full season under center for NYJ"
-        },
-        {
-          "name": "Caleb Williams",
-          "pos": "QB",
-          "team": "CHI",
-          "year": 2025,
-          "val": 27,
-          "tier": "mid",
-          "note": "Second-year jump in Chicago"
-        },
-        {
-          "name": "Justin Herbert",
-          "pos": "QB",
-          "team": "LAC",
-          "year": 2025,
-          "val": 26,
-          "tier": "low",
-          "note": "Steady red-zone production in LA"
-        },
-        {
-          "name": "Jayden Daniels",
-          "pos": "QB",
-          "team": "WSH",
-          "year": 2024,
-          "val": 25,
-          "tier": "low",
-          "note": "2024 Offensive Rookie of the Year"
-        },
-        {
-          "name": "Josh Allen",
-          "pos": "QB",
-          "team": "BUF",
-          "year": 2025,
-          "val": 25,
-          "tier": "low",
-          "note": "Paired with big rushing TD volume"
-        },
-        {
-          "name": "Sam Darnold",
-          "pos": "QB",
-          "team": "SEA",
-          "year": 2025,
-          "val": 25,
-          "tier": "low",
-          "note": "First season in Seattle"
-        },
-        {
-          "name": "Aaron Rodgers",
-          "pos": "QB",
-          "team": "PIT",
-          "year": 2025,
-          "val": 24,
-          "tier": "low",
-          "note": "Veteran campaign in Pittsburgh"
-        },
-        {
-          "name": "Lamar Jackson",
-          "pos": "QB",
-          "team": "BAL",
-          "year": 2025,
-          "val": 21,
-          "tier": "low",
-          "note": "2025 passing TD output"
-        },
-        {
-          "name": "Brock Purdy",
-          "pos": "QB",
-          "team": "SF",
-          "year": 2024,
-          "val": 20,
-          "tier": "low",
-          "note": "Injury-hit 49ers offense in 2024"
-        },
-        {
-          "name": "Matthew Stafford",
-          "pos": "QB",
-          "team": "LAR",
-          "year": 2024,
-          "val": 20,
-          "tier": "low",
-          "note": "20 TDs before exploding for 46 in 2025"
-        },
-        {
-          "name": "C.J. Stroud",
-          "pos": "QB",
-          "team": "HOU",
-          "year": 2025,
-          "val": 19,
-          "tier": "low",
-          "note": "2025 passing TD total"
-        },
-        {
-          "name": "Jalen Hurts",
-          "pos": "QB",
-          "team": "PHI",
-          "year": 2024,
-          "val": 18,
-          "tier": "low",
-          "note": "Run-heavy Super Bowl LIX champions"
-        },
-        {
-          "name": "Steve McNair",
-          "pos": "QB",
-          "team": "TEN",
-          "year": 2003,
-          "val": 24,
-          "tier": "low",
-          "note": "2003 NFL Co-MVP with the Titans"
-        },
-        {
-          "name": "Trevor Lawrence",
-          "pos": "QB",
-          "team": "JAX",
-          "year": 2025,
-          "val": 29,
-          "tier": "mid",
-          "note": "29 passing TDs in 2025"
-        }
-      ]
-    },
-    {
-      "id": "rec",
-      "name": "Receptions",
-      "shortName": "Rec",
-      "unit": "rec",
-      "target": 360,
-      "players": [
-        {
-          "name": "Michael Thomas",
-          "pos": "WR",
-          "team": "NO",
-          "year": 2019,
-          "val": 149,
-          "tier": "high",
-          "note": "All-time NFL single-season reception record"
-        },
-        {
-          "name": "Marvin Harrison",
-          "pos": "WR",
-          "team": "IND",
-          "year": 2002,
-          "val": 143,
-          "tier": "high",
-          "note": "Held the NFL record for 17 seasons"
-        },
-        {
-          "name": "Antonio Brown",
-          "pos": "WR",
-          "team": "PIT",
-          "year": 2015,
-          "val": 136,
-          "tier": "high",
-          "note": "1,834 yards on 136 receptions"
-        },
-        {
-          "name": "Puka Nacua",
-          "pos": "WR",
-          "team": "LAR",
-          "year": 2025,
-          "val": 129,
-          "tier": "high",
-          "note": "2025 NFL receptions leader"
-        },
-        {
-          "name": "Ja'Marr Chase",
-          "pos": "WR",
-          "team": "CIN",
-          "year": 2024,
-          "val": 127,
-          "tier": "high",
-          "note": "2024 Receiving Triple Crown"
-        },
-        {
-          "name": "Trey McBride",
-          "pos": "TE",
-          "team": "ARI",
-          "year": 2025,
-          "val": 126,
-          "tier": "high",
-          "note": "Monster tight end catch volume in 2025"
-        },
-        {
-          "name": "Michael Thomas",
-          "pos": "WR",
-          "team": "NO",
-          "year": 2018,
-          "val": 125,
-          "tier": "high",
-          "note": "Led NFL in catches in back-to-back years"
-        },
-        {
-          "name": "Ja'Marr Chase",
-          "pos": "WR",
-          "team": "CIN",
-          "year": 2025,
-          "val": 125,
-          "tier": "high",
-          "note": "Back-to-back 125+ catch campaigns"
-        },
-        {
-          "name": "Jaxon Smith-Njigba",
-          "pos": "WR",
-          "team": "SEA",
-          "year": 2025,
-          "val": 119,
-          "tier": "high",
-          "note": "1,793 yards on 119 catches"
-        },
-        {
-          "name": "Amon-Ra St. Brown",
-          "pos": "WR",
-          "team": "DET",
-          "year": 2024,
-          "val": 115,
-          "tier": "mid",
-          "note": "PPR cheat code in Detroit"
-        },
-        {
-          "name": "Justin Jefferson",
-          "pos": "WR",
-          "team": "MIN",
-          "year": 2024,
-          "val": 103,
-          "tier": "mid",
-          "note": "1,533 yards on 103 grabs"
-        },
-        {
-          "name": "CeeDee Lamb",
-          "pos": "WR",
-          "team": "DAL",
-          "year": 2024,
-          "val": 101,
-          "tier": "mid",
-          "note": "Fourth straight 1,000+ yd season"
-        },
-        {
-          "name": "Jaxon Smith-Njigba",
-          "pos": "WR",
-          "team": "SEA",
-          "year": 2024,
-          "val": 100,
-          "tier": "mid",
-          "note": "Breakout 100-catch sophomore year"
-        },
-        {
-          "name": "George Pickens",
-          "pos": "WR",
-          "team": "DAL",
-          "year": 2025,
-          "val": 93,
-          "tier": "mid",
-          "note": "93 grabs for 1,429 yards in Dallas"
-        },
-        {
-          "name": "Brian Thomas Jr.",
-          "pos": "WR",
-          "team": "JAX",
-          "year": 2024,
-          "val": 87,
-          "tier": "mid",
-          "note": "1,282 yards as a rookie WR1"
-        },
-        {
-          "name": "Michael Pittman Jr.",
-          "pos": "WR",
-          "team": "IND",
-          "year": 2025,
-          "val": 80,
-          "tier": "low",
-          "note": "Colts reliable possession target"
-        },
-        {
-          "name": "Mike Evans",
-          "pos": "WR",
-          "team": "TB",
-          "year": 2024,
-          "val": 74,
-          "tier": "low",
-          "note": "11th straight 1,000-yard season"
-        },
-        {
-          "name": "Tee Higgins",
-          "pos": "WR",
-          "team": "CIN",
-          "year": 2024,
-          "val": 73,
-          "tier": "low",
-          "note": "10 TDs in 12 games for Cincinnati"
-        },
-        {
-          "name": "Tetairoa McMillan",
-          "pos": "WR",
-          "team": "CAR",
-          "year": 2025,
-          "val": 70,
-          "tier": "low",
-          "note": "Rookie WR1 in Carolina"
-        },
-        {
-          "name": "A.J. Brown",
-          "pos": "WR",
-          "team": "PHI",
-          "year": 2024,
-          "val": 67,
-          "tier": "low",
-          "note": "1,079 yards on just 67 grabs"
-        },
-        {
-          "name": "Jameson Williams",
-          "pos": "WR",
-          "team": "DET",
-          "year": 2025,
-          "val": 65,
-          "tier": "low",
-          "note": "Big-play field stretcher in Detroit"
-        },
-        {
-          "name": "Emeka Egbuka",
-          "pos": "WR",
-          "team": "TB",
-          "year": 2025,
-          "val": 63,
-          "tier": "low",
-          "note": "Rookie slot threat in Tampa"
-        },
-        {
-          "name": "Parker Washington",
-          "pos": "WR",
-          "team": "JAX",
-          "year": 2025,
-          "val": 58,
-          "tier": "low",
-          "note": "Jaguars slot target in 2025"
-        },
-        {
-          "name": "Brock Bowers",
-          "pos": "TE",
-          "team": "LV",
-          "year": 2024,
-          "val": 112,
-          "tier": "mid",
-          "note": "NFL rookie TE reception record (112 catches)"
-        }
-      ]
-    },
-    {
       "id": "rush_td",
-      "name": "Rushing TDs",
-      "shortName": "Rush TD",
-      "unit": "TD",
-      "target": 60,
+      "name": "Single-Season Rushing TDs",
+      "shortName": "Rush TDs",
+      "unit": "TDs",
+      "target": 21,
       "players": [
-        {
-          "name": "LaDainian Tomlinson",
-          "pos": "RB",
-          "team": "SD",
-          "year": 2006,
-          "val": 28,
-          "tier": "high",
-          "note": "All-time NFL single-season rushing TD record"
-        },
-        {
-          "name": "Priest Holmes",
-          "pos": "RB",
-          "team": "KC",
-          "year": 2003,
-          "val": 27,
-          "tier": "high",
-          "note": "Chiefs red-zone legend"
-        },
-        {
-          "name": "Shaun Alexander",
-          "pos": "RB",
-          "team": "SEA",
-          "year": 2005,
-          "val": 27,
-          "tier": "high",
-          "note": "2005 NFL MVP"
-        },
-        {
-          "name": "Emmitt Smith",
-          "pos": "RB",
-          "team": "DAL",
-          "year": 1995,
-          "val": 25,
-          "tier": "high",
-          "note": "Super Bowl XXX champion"
-        },
-        {
-          "name": "Jonathan Taylor",
-          "pos": "RB",
-          "team": "IND",
-          "year": 2025,
-          "val": 18,
-          "tier": "high",
-          "note": "2025 NFL rushing TD leader"
-        },
         {
           "name": "Derrick Henry",
           "pos": "RB",
@@ -1519,7 +54,34 @@ window.FOURTH_AND_GOAL_DATA = {
           "year": 2024,
           "val": 16,
           "tier": "high",
-          "note": "1,921 yards & 16 TDs in Baltimore"
+          "note": "1,921 rush yds on 325 carries (16 rush TDs)"
+        },
+        {
+          "name": "Jahmyr Gibbs",
+          "pos": "RB",
+          "team": "DET",
+          "year": 2024,
+          "val": 16,
+          "tier": "high",
+          "note": "1,412 rush yds on 250 carries (16 rush TDs)"
+        },
+        {
+          "name": "Dalvin Cook",
+          "pos": "RB",
+          "team": "MIN",
+          "year": 2020,
+          "val": 16,
+          "tier": "high",
+          "note": "1,557 rush yds on 312 carries (16 rush TDs)"
+        },
+        {
+          "name": "Alvin Kamara",
+          "pos": "RB",
+          "team": "NO",
+          "year": 2020,
+          "val": 16,
+          "tier": "high",
+          "note": "932 rush yds on 187 carries (16 rush TDs)"
         },
         {
           "name": "Josh Jacobs",
@@ -1527,8 +89,17 @@ window.FOURTH_AND_GOAL_DATA = {
           "team": "GB",
           "year": 2024,
           "val": 15,
-          "tier": "mid",
-          "note": "Debut season in Green Bay"
+          "tier": "high",
+          "note": "1,329 rush yds on 301 carries (15 rush TDs)"
+        },
+        {
+          "name": "Christian McCaffrey",
+          "pos": "RB",
+          "team": "SF",
+          "year": 2023,
+          "val": 14,
+          "tier": "high",
+          "note": "1,459 rush yds on 272 carries (14 rush TDs)"
         },
         {
           "name": "Bijan Robinson",
@@ -1536,8 +107,8 @@ window.FOURTH_AND_GOAL_DATA = {
           "team": "ATL",
           "year": 2024,
           "val": 14,
-          "tier": "mid",
-          "note": "1,456 yards & 14 rushing TDs"
+          "tier": "high",
+          "note": "1,456 rush yds on 304 carries (14 rush TDs)"
         },
         {
           "name": "Saquon Barkley",
@@ -1545,26 +116,26 @@ window.FOURTH_AND_GOAL_DATA = {
           "team": "PHI",
           "year": 2024,
           "val": 13,
-          "tier": "mid",
-          "note": "2,005-yard OPOY campaign"
+          "tier": "high",
+          "note": "2,005 rush yds on 345 carries (13 rush TDs)"
         },
         {
-          "name": "James Cook III",
+          "name": "James Cook",
           "pos": "RB",
           "team": "BUF",
           "year": 2025,
           "val": 12,
-          "tier": "mid",
-          "note": "2025 NFL rushing yards champion"
+          "tier": "high",
+          "note": "1,621 rush yds on 309 carries (12 rush TDs)"
         },
         {
-          "name": "Jonathan Taylor",
+          "name": "Nick Chubb",
           "pos": "RB",
-          "team": "IND",
-          "year": 2024,
-          "val": 11,
-          "tier": "mid",
-          "note": "1,431 yards in 14 games"
+          "team": "CLE",
+          "year": 2022,
+          "val": 12,
+          "tier": "high",
+          "note": "1,525 rush yds on 302 carries (12 rush TDs)"
         },
         {
           "name": "Kyren Williams",
@@ -1573,16 +144,43 @@ window.FOURTH_AND_GOAL_DATA = {
           "year": 2025,
           "val": 10,
           "tier": "mid",
-          "note": "Rams goal-line staple"
+          "note": "1,252 rush yds on 259 carries (10 rush TDs)"
         },
         {
-          "name": "Christian McCaffrey",
+          "name": "Chuba Hubbard",
           "pos": "RB",
-          "team": "SF",
-          "year": 2025,
+          "team": "CAR",
+          "year": 2024,
           "val": 10,
           "tier": "mid",
-          "note": "2025 bounce-back season"
+          "note": "1,195 rush yds on 250 carries (10 rush TDs)"
+        },
+        {
+          "name": "Saquon Barkley",
+          "pos": "RB",
+          "team": "NYG",
+          "year": 2022,
+          "val": 10,
+          "tier": "mid",
+          "note": "1,312 rush yds on 295 carries (10 rush TDs)"
+        },
+        {
+          "name": "Ezekiel Elliott",
+          "pos": "RB",
+          "team": "DAL",
+          "year": 2021,
+          "val": 10,
+          "tier": "mid",
+          "note": "1,002 rush yds on 237 carries (10 rush TDs)"
+        },
+        {
+          "name": "D'Andre Swift",
+          "pos": "RB",
+          "team": "CHI",
+          "year": 2025,
+          "val": 9,
+          "tier": "mid",
+          "note": "1,087 rush yds on 223 carries (9 rush TDs)"
         },
         {
           "name": "J.K. Dobbins",
@@ -1590,53 +188,170 @@ window.FOURTH_AND_GOAL_DATA = {
           "team": "LAC",
           "year": 2024,
           "val": 9,
-          "tier": "low",
-          "note": "Comeback season with the Chargers"
+          "tier": "mid",
+          "note": "905 rush yds on 195 carries (9 rush TDs)"
         },
         {
-          "name": "Bijan Robinson",
+          "name": "TreVeyon Henderson",
           "pos": "RB",
-          "team": "ATL",
+          "team": "NE",
           "year": 2025,
-          "val": 7,
-          "tier": "low",
-          "note": "1,478 yards with lower TD luck"
+          "val": 9,
+          "tier": "mid",
+          "note": "911 rush yds on 180 carries (9 rush TDs)"
         },
         {
-          "name": "Travis Etienne Jr.",
+          "name": "De'Von Achane",
+          "pos": "RB",
+          "team": "MIA",
+          "year": 2025,
+          "val": 8,
+          "tier": "mid",
+          "note": "1,350 rush yds on 238 carries (8 rush TDs)"
+        },
+        {
+          "name": "James Conner",
+          "pos": "RB",
+          "team": "ARI",
+          "year": 2024,
+          "val": 8,
+          "tier": "mid",
+          "note": "1,094 rush yds on 236 carries (8 rush TDs)"
+        },
+        {
+          "name": "Bucky Irving",
+          "pos": "RB",
+          "team": "TB",
+          "year": 2024,
+          "val": 8,
+          "tier": "mid",
+          "note": "1,122 rush yds on 207 carries (8 rush TDs)"
+        },
+        {
+          "name": "Kenneth Walker III",
+          "pos": "RB",
+          "team": "SEA",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "905 rush yds on 219 carries (8 rush TDs)"
+        },
+        {
+          "name": "Najee Harris",
+          "pos": "RB",
+          "team": "PIT",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "1,035 rush yds on 255 carries (8 rush TDs)"
+        },
+        {
+          "name": "Travis Etienne",
           "pos": "RB",
           "team": "JAX",
           "year": 2025,
           "val": 7,
+          "tier": "mid",
+          "note": "1,107 rush yds on 260 carries (7 rush TDs)"
+        },
+        {
+          "name": "Isiah Pacheco",
+          "pos": "RB",
+          "team": "KC",
+          "year": 2023,
+          "val": 7,
+          "tier": "mid",
+          "note": "935 rush yds on 205 carries (7 rush TDs)"
+        },
+        {
+          "name": "Jayden Daniels",
+          "pos": "QB",
+          "team": "WAS",
+          "year": 2024,
+          "val": 6,
           "tier": "low",
-          "note": "Jaguars primary ballcarrier"
+          "note": "891 rush yds on 148 carries (6 rush TDs)"
         },
         {
           "name": "Chase Brown",
           "pos": "RB",
           "team": "CIN",
-          "year": 2024,
-          "val": 7,
-          "tier": "low",
-          "note": "Breakout Bengals RB1"
-        },
-        {
-          "name": "Jaylen Warren",
-          "pos": "RB",
-          "team": "PIT",
           "year": 2025,
           "val": 6,
           "tier": "low",
-          "note": "Steelers sparkplug runner"
+          "note": "1,019 rush yds on 232 carries (6 rush TDs)"
         },
         {
-          "name": "Aaron Jones Sr.",
+          "name": "Tony Pollard",
+          "pos": "RB",
+          "team": "DAL",
+          "year": 2023,
+          "val": 6,
+          "tier": "low",
+          "note": "1,005 rush yds on 252 carries (6 rush TDs)"
+        },
+        {
+          "name": "LeSean McCoy",
+          "pos": "RB",
+          "team": "BUF",
+          "year": 2017,
+          "val": 6,
+          "tier": "low",
+          "note": "1,138 rush yds on 287 carries (6 rush TDs)"
+        },
+        {
+          "name": "Ashton Jeanty",
+          "pos": "RB",
+          "team": "LV",
+          "year": 2025,
+          "val": 5,
+          "tier": "low",
+          "note": "975 rush yds on 266 carries (5 rush TDs)"
+        },
+        {
+          "name": "Aaron Jones",
           "pos": "RB",
           "team": "MIN",
           "year": 2024,
           "val": 5,
           "tier": "low",
-          "note": "First year in Minnesota"
+          "note": "1,138 rush yds on 255 carries (5 rush TDs)"
+        },
+        {
+          "name": "Tony Pollard",
+          "pos": "RB",
+          "team": "TEN",
+          "year": 2025,
+          "val": 5,
+          "tier": "low",
+          "note": "1,082 rush yds on 242 carries (5 rush TDs)"
+        },
+        {
+          "name": "D'Andre Swift",
+          "pos": "RB",
+          "team": "PHI",
+          "year": 2023,
+          "val": 5,
+          "tier": "low",
+          "note": "1,049 rush yds on 229 carries (5 rush TDs)"
+        },
+        {
+          "name": "Elijah Mitchell",
+          "pos": "RB",
+          "team": "SF",
+          "year": 2021,
+          "val": 5,
+          "tier": "low",
+          "note": "963 rush yds on 207 carries (5 rush TDs)"
+        },
+        {
+          "name": "Lamar Jackson",
+          "pos": "QB",
+          "team": "BAL",
+          "year": 2024,
+          "val": 4,
+          "tier": "low",
+          "note": "915 rush yds on 139 carries (4 rush TDs)"
         },
         {
           "name": "Breece Hall",
@@ -1645,43 +360,1494 @@ window.FOURTH_AND_GOAL_DATA = {
           "year": 2025,
           "val": 4,
           "tier": "low",
-          "note": "Jets lead back in 2025"
+          "note": "1,065 rush yds on 243 carries (4 rush TDs)"
         },
         {
-          "name": "J.K. Dobbins",
+          "name": "Jonathan Taylor",
+          "pos": "RB",
+          "team": "IND",
+          "year": 2022,
+          "val": 4,
+          "tier": "low",
+          "note": "861 rush yds on 192 carries (4 rush TDs)"
+        },
+        {
+          "name": "Devin Singletary",
+          "pos": "RB",
+          "team": "HOU",
+          "year": 2023,
+          "val": 4,
+          "tier": "low",
+          "note": "898 rush yds on 216 carries (4 rush TDs)"
+        },
+        {
+          "name": "Javonte Williams",
           "pos": "RB",
           "team": "DEN",
+          "year": 2021,
+          "val": 4,
+          "tier": "low",
+          "note": "903 rush yds on 203 carries (4 rush TDs)"
+        }
+      ]
+    },
+    {
+      "id": "rec_td",
+      "name": "Single-Season Receiving TDs",
+      "shortName": "Rec TDs",
+      "unit": "TDs",
+      "target": 21,
+      "players": [
+        {
+          "name": "Antonio Brown",
+          "pos": "WR",
+          "team": "PIT",
+          "year": 2018,
+          "val": 15,
+          "tier": "high",
+          "note": "104 rec, 1,297 rec yds & 15 rec TDs"
+        },
+        {
+          "name": "Davante Adams",
+          "pos": "WR",
+          "team": "LV",
+          "year": 2022,
+          "val": 14,
+          "tier": "high",
+          "note": "100 rec, 1,516 rec yds & 14 rec TDs"
+        },
+        {
+          "name": "Tyreek Hill",
+          "pos": "WR",
+          "team": "MIA",
+          "year": 2023,
+          "val": 13,
+          "tier": "high",
+          "note": "119 rec, 1,799 rec yds & 13 rec TDs"
+        },
+        {
+          "name": "Ja'Marr Chase",
+          "pos": "WR",
+          "team": "CIN",
+          "year": 2021,
+          "val": 13,
+          "tier": "high",
+          "note": "81 rec, 1,455 rec yds & 13 rec TDs"
+        },
+        {
+          "name": "Terry McLaurin",
+          "pos": "WR",
+          "team": "WAS",
+          "year": 2024,
+          "val": 13,
+          "tier": "high",
+          "note": "82 rec, 1,096 rec yds & 13 rec TDs"
+        },
+        {
+          "name": "Odell Beckham Jr.",
+          "pos": "WR",
+          "team": "NYG",
+          "year": 2015,
+          "val": 13,
+          "tier": "high",
+          "note": "96 rec, 1,450 rec yds & 13 rec TDs"
+        },
+        {
+          "name": "CeeDee Lamb",
+          "pos": "WR",
+          "team": "DAL",
+          "year": 2023,
+          "val": 12,
+          "tier": "high",
+          "note": "135 rec, 1,749 rec yds & 12 rec TDs"
+        },
+        {
+          "name": "Travis Kelce",
+          "pos": "TE",
+          "team": "KC",
+          "year": 2022,
+          "val": 12,
+          "tier": "high",
+          "note": "110 rec, 1,338 rec yds & 12 rec TDs"
+        },
+        {
+          "name": "Trey McBride",
+          "pos": "TE",
+          "team": "ARI",
+          "year": 2025,
+          "val": 11,
+          "tier": "high",
+          "note": "126 rec, 1,239 rec yds & 11 rec TDs"
+        },
+        {
+          "name": "Mike Evans",
+          "pos": "WR",
+          "team": "TB",
+          "year": 2024,
+          "val": 11,
+          "tier": "high",
+          "note": "74 rec, 1,004 rec yds & 11 rec TDs"
+        },
+        {
+          "name": "Justin Jefferson",
+          "pos": "WR",
+          "team": "MIN",
+          "year": 2024,
+          "val": 10,
+          "tier": "mid",
+          "note": "103 rec, 1,533 rec yds & 10 rec TDs"
+        },
+        {
+          "name": "Jaxon Smith-Njigba",
+          "pos": "WR",
+          "team": "SEA",
+          "year": 2025,
+          "val": 10,
+          "tier": "mid",
+          "note": "119 rec, 1,793 rec yds & 10 rec TDs"
+        },
+        {
+          "name": "Puka Nacua",
+          "pos": "WR",
+          "team": "LAR",
+          "year": 2025,
+          "val": 10,
+          "tier": "mid",
+          "note": "129 rec, 1,715 rec yds & 10 rec TDs"
+        },
+        {
+          "name": "Brian Thomas Jr.",
+          "pos": "WR",
+          "team": "JAX",
+          "year": 2024,
+          "val": 10,
+          "tier": "mid",
+          "note": "87 rec, 1,282 rec yds & 10 rec TDs"
+        },
+        {
+          "name": "Davante Adams",
+          "pos": "WR",
+          "team": "GB",
+          "year": 2017,
+          "val": 10,
+          "tier": "mid",
+          "note": "74 rec, 885 rec yds & 10 rec TDs"
+        },
+        {
+          "name": "Mark Andrews",
+          "pos": "TE",
+          "team": "BAL",
+          "year": 2021,
+          "val": 9,
+          "tier": "mid",
+          "note": "107 rec, 1,361 rec yds & 9 rec TDs"
+        },
+        {
+          "name": "Amari Cooper",
+          "pos": "WR",
+          "team": "CLE",
+          "year": 2022,
+          "val": 9,
+          "tier": "mid",
+          "note": "78 rec, 1,160 rec yds & 9 rec TDs"
+        },
+        {
+          "name": "Chris Olave",
+          "pos": "WR",
+          "team": "NO",
+          "year": 2025,
+          "val": 9,
+          "tier": "mid",
+          "note": "100 rec, 1,163 rec yds & 9 rec TDs"
+        },
+        {
+          "name": "DJ Moore",
+          "pos": "WR",
+          "team": "CHI",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "96 rec, 1,364 rec yds & 8 rec TDs"
+        },
+        {
+          "name": "Stefon Diggs",
+          "pos": "WR",
+          "team": "BUF",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "107 rec, 1,183 rec yds & 8 rec TDs"
+        },
+        {
+          "name": "Drake London",
+          "pos": "WR",
+          "team": "ATL",
+          "year": 2025,
+          "val": 7,
+          "tier": "mid",
+          "note": "68 rec, 919 rec yds & 7 rec TDs"
+        },
+        {
+          "name": "Ladd McConkey",
+          "pos": "WR",
+          "team": "LAC",
+          "year": 2024,
+          "val": 7,
+          "tier": "mid",
+          "note": "82 rec, 1,149 rec yds & 7 rec TDs"
+        },
+        {
+          "name": "Nico Collins",
+          "pos": "WR",
+          "team": "HOU",
+          "year": 2024,
+          "val": 7,
+          "tier": "mid",
+          "note": "68 rec, 1,006 rec yds & 7 rec TDs"
+        },
+        {
+          "name": "Courtland Sutton",
+          "pos": "WR",
+          "team": "DEN",
+          "year": 2025,
+          "val": 7,
+          "tier": "mid",
+          "note": "74 rec, 1,017 rec yds & 7 rec TDs"
+        },
+        {
+          "name": "Amon-Ra St. Brown",
+          "pos": "WR",
+          "team": "DET",
+          "year": 2022,
+          "val": 6,
+          "tier": "low",
+          "note": "106 rec, 1,161 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Jaylen Waddle",
+          "pos": "WR",
+          "team": "MIA",
+          "year": 2025,
+          "val": 6,
+          "tier": "low",
+          "note": "64 rec, 910 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Tee Higgins",
+          "pos": "WR",
+          "team": "CIN",
+          "year": 2021,
+          "val": 6,
+          "tier": "low",
+          "note": "74 rec, 1,091 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Jayden Reed",
+          "pos": "WR",
+          "team": "GB",
+          "year": 2024,
+          "val": 6,
+          "tier": "low",
+          "note": "55 rec, 857 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Jaxon Smith-Njigba",
+          "pos": "WR",
+          "team": "SEA",
+          "year": 2024,
+          "val": 6,
+          "tier": "low",
+          "note": "100 rec, 1,130 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Emeka Egbuka",
+          "pos": "WR",
+          "team": "TB",
+          "year": 2025,
+          "val": 6,
+          "tier": "low",
+          "note": "63 rec, 938 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Jauan Jennings",
+          "pos": "WR",
+          "team": "SF",
+          "year": 2024,
+          "val": 6,
+          "tier": "low",
+          "note": "77 rec, 975 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Alec Pierce",
+          "pos": "WR",
+          "team": "IND",
+          "year": 2025,
+          "val": 6,
+          "tier": "low",
+          "note": "47 rec, 1,003 rec yds & 6 rec TDs"
+        },
+        {
+          "name": "Adam Thielen",
+          "pos": "WR",
+          "team": "CAR",
+          "year": 2023,
+          "val": 4,
+          "tier": "low",
+          "note": "103 rec, 1,014 rec yds & 4 rec TDs"
+        },
+        {
+          "name": "Stefon Diggs",
+          "pos": "WR",
+          "team": "NE",
           "year": 2025,
           "val": 4,
           "tier": "low",
-          "note": "Broncos backfield committee"
+          "note": "85 rec, 1,013 rec yds & 4 rec TDs"
         },
         {
-          "name": "Eddie George",
-          "pos": "RB",
-          "team": "TEN",
-          "year": 2000,
-          "val": 14,
-          "tier": "mid",
-          "note": "14 rushing TDs in 2000"
+          "name": "DeVonta Smith",
+          "pos": "WR",
+          "team": "PHI",
+          "year": 2025,
+          "val": 4,
+          "tier": "low",
+          "note": "77 rec, 1,008 rec yds & 4 rec TDs"
         },
         {
-          "name": "Derrick Henry",
-          "pos": "RB",
+          "name": "Calvin Ridley",
+          "pos": "WR",
           "team": "TEN",
-          "year": 2020,
-          "val": 17,
+          "year": 2024,
+          "val": 4,
+          "tier": "low",
+          "note": "64 rec, 1,017 rec yds & 4 rec TDs"
+        },
+        {
+          "name": "Wan'Dale Robinson",
+          "pos": "WR",
+          "team": "NYG",
+          "year": 2025,
+          "val": 4,
+          "tier": "low",
+          "note": "92 rec, 1,014 rec yds & 4 rec TDs"
+        },
+        {
+          "name": "Garrett Wilson",
+          "pos": "WR",
+          "team": "NYJ",
+          "year": 2023,
+          "val": 3,
+          "tier": "low",
+          "note": "95 rec, 1,042 rec yds & 3 rec TDs"
+        }
+      ]
+    },
+    {
+      "id": "sacks",
+      "name": "Single-Season Sacks",
+      "shortName": "Sacks",
+      "unit": "sacks",
+      "target": 21,
+      "players": [
+        {
+          "name": "Haason Reddick",
+          "pos": "OLB",
+          "team": "PHI",
+          "year": 2022,
+          "val": 16,
           "tier": "high",
-          "note": "NFL-best 17 rushing TDs in his 2,027-yard season"
+          "note": "16 sacks · 11 TFL · 26 QB hits"
         },
         {
-          "name": "Chris Johnson",
-          "pos": "RB",
-          "team": "TEN",
-          "year": 2009,
+          "name": "Myles Garrett",
+          "pos": "LB",
+          "team": "CLE",
+          "year": 2022,
+          "val": 16,
+          "tier": "high",
+          "note": "16 sacks · 15 TFL · 26 QB hits"
+        },
+        {
+          "name": "T.J. Watt",
+          "pos": "OLB",
+          "team": "PIT",
+          "year": 2020,
+          "val": 15,
+          "tier": "high",
+          "note": "15 sacks · 23 TFL · 41 QB hits"
+        },
+        {
+          "name": "Danielle Hunter",
+          "pos": "DE",
+          "team": "HOU",
+          "year": 2025,
+          "val": 15,
+          "tier": "high",
+          "note": "15 sacks · 15 TFL · 22 QB hits"
+        },
+        {
+          "name": "Nik Bonitto",
+          "pos": "LB",
+          "team": "DEN",
+          "year": 2025,
           "val": 14,
+          "tier": "high",
+          "note": "14 sacks · 14 TFL · 28 QB hits"
+        },
+        {
+          "name": "Trey Hendrickson",
+          "pos": "LB",
+          "team": "CIN",
+          "year": 2021,
+          "val": 14,
+          "tier": "high",
+          "note": "14 sacks · 12 TFL · 27 QB hits"
+        },
+        {
+          "name": "Chandler Jones",
+          "pos": "DE",
+          "team": "ARI",
+          "year": 2018,
+          "val": 13,
+          "tier": "high",
+          "note": "13 sacks · 12 TFL · 18 QB hits"
+        },
+        {
+          "name": "Micah Parsons",
+          "pos": "LB",
+          "team": "DAL",
+          "year": 2024,
+          "val": 12,
+          "tier": "high",
+          "note": "12 sacks · 12 TFL · 23 QB hits"
+        },
+        {
+          "name": "Quinnen Williams",
+          "pos": "DT",
+          "team": "NYJ",
+          "year": 2022,
+          "val": 12,
+          "tier": "high",
+          "note": "12 sacks · 12 TFL · 28 QB hits"
+        },
+        {
+          "name": "Jonathan Greenard",
+          "pos": "LB",
+          "team": "MIN",
+          "year": 2024,
+          "val": 12,
+          "tier": "high",
+          "note": "12 sacks · 18 TFL · 22 QB hits"
+        },
+        {
+          "name": "Maxx Crosby",
+          "pos": "DE",
+          "team": "LV",
+          "year": 2025,
+          "val": 10,
           "tier": "mid",
-          "note": "14 rushing TDs in the CJ2K season"
+          "note": "10 sacks · 28 TFL · 20 QB hits"
+        },
+        {
+          "name": "Montez Sweat",
+          "pos": "DE",
+          "team": "CHI",
+          "year": 2025,
+          "val": 10,
+          "tier": "mid",
+          "note": "10 sacks · 13 TFL · 18 QB hits"
+        },
+        {
+          "name": "Ndamukong Suh",
+          "pos": "NT",
+          "team": "DET",
+          "year": 2010,
+          "val": 10,
+          "tier": "mid",
+          "note": "10 sacks · 18 QB hits"
+        },
+        {
+          "name": "Nick Bosa",
+          "pos": "DE",
+          "team": "SF",
+          "year": 2024,
+          "val": 9,
+          "tier": "mid",
+          "note": "9 sacks · 15 TFL · 24 QB hits"
+        },
+        {
+          "name": "Dexter Lawrence",
+          "pos": "DT",
+          "team": "NYG",
+          "year": 2024,
+          "val": 9,
+          "tier": "mid",
+          "note": "9 sacks · 8 TFL · 16 QB hits"
+        },
+        {
+          "name": "Rashan Gary",
+          "pos": "LB",
+          "team": "GB",
+          "year": 2023,
+          "val": 9,
+          "tier": "mid",
+          "note": "9 sacks · 7 TFL · 22 QB hits"
+        },
+        {
+          "name": "Von Miller",
+          "pos": "OLB",
+          "team": "WAS",
+          "year": 2025,
+          "val": 9,
+          "tier": "mid",
+          "note": "9 sacks · 6 TFL · 15 QB hits"
+        },
+        {
+          "name": "Aaron Donald",
+          "pos": "DE",
+          "team": "LAR",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "8 sacks · 15 TFL · 23 QB hits"
+        },
+        {
+          "name": "Brian Burns",
+          "pos": "LB",
+          "team": "CAR",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "8 sacks · 13 TFL · 18 QB hits"
+        },
+        {
+          "name": "Josh Hines-Allen",
+          "pos": "DE",
+          "team": "JAX",
+          "year": 2024,
+          "val": 8,
+          "tier": "mid",
+          "note": "8 sacks · 10 TFL · 19 QB hits"
+        },
+        {
+          "name": "Nik Bonitto",
+          "pos": "LB",
+          "team": "DEN",
+          "year": 2023,
+          "val": 8,
+          "tier": "mid",
+          "note": "8 sacks · 10 TFL · 20 QB hits"
+        },
+        {
+          "name": "Vita Vea",
+          "pos": "DT",
+          "team": "TB",
+          "year": 2024,
+          "val": 7,
+          "tier": "mid",
+          "note": "7 sacks · 10 TFL · 13 QB hits"
+        },
+        {
+          "name": "T.J. Watt",
+          "pos": "OLB",
+          "team": "PIT",
+          "year": 2025,
+          "val": 7,
+          "tier": "mid",
+          "note": "7 sacks · 10 TFL · 19 QB hits"
+        },
+        {
+          "name": "Leonard Williams",
+          "pos": "DE",
+          "team": "SEA",
+          "year": 2025,
+          "val": 7,
+          "tier": "mid",
+          "note": "7 sacks · 9 TFL · 22 QB hits"
+        },
+        {
+          "name": "Grady Jarrett",
+          "pos": "DT",
+          "team": "ATL",
+          "year": 2022,
+          "val": 6,
+          "tier": "low",
+          "note": "6 sacks · 11 TFL · 17 QB hits"
+        },
+        {
+          "name": "Matthew Judon",
+          "pos": "OLB",
+          "team": "BAL",
+          "year": 2020,
+          "val": 6,
+          "tier": "low",
+          "note": "6 sacks · 9 TFL · 21 QB hits"
+        },
+        {
+          "name": "Khalil Mack",
+          "pos": "OLB",
+          "team": "LAC",
+          "year": 2024,
+          "val": 6,
+          "tier": "low",
+          "note": "6 sacks · 6 TFL · 15 QB hits"
+        },
+        {
+          "name": "Joey Bosa",
+          "pos": "DE",
+          "team": "BUF",
+          "year": 2025,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 9 TFL · 16 QB hits"
+        },
+        {
+          "name": "Chris Jones",
+          "pos": "DE",
+          "team": "KC",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 9 TFL · 20 QB hits"
+        },
+        {
+          "name": "Calais Campbell",
+          "pos": "DE",
+          "team": "MIA",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 12 TFL · 12 QB hits"
+        },
+        {
+          "name": "Jeffery Simmons",
+          "pos": "DT",
+          "team": "TEN",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 11 TFL · 9 QB hits"
+        },
+        {
+          "name": "Aaron Donald",
+          "pos": "DE",
+          "team": "LAR",
+          "year": 2022,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 9 TFL · 11 QB hits"
+        },
+        {
+          "name": "DeForest Buckner",
+          "pos": "DT",
+          "team": "IND",
+          "year": 2025,
+          "val": 4,
+          "tier": "low",
+          "note": "4 sacks · 9 TFL · 13 QB hits"
+        },
+        {
+          "name": "Matthew Judon",
+          "pos": "OLB",
+          "team": "NE",
+          "year": 2023,
+          "val": 4,
+          "tier": "low",
+          "note": "4 sacks · 5 TFL · 9 QB hits"
+        },
+        {
+          "name": "Cameron Jordan",
+          "pos": "LB",
+          "team": "NO",
+          "year": 2024,
+          "val": 4,
+          "tier": "low",
+          "note": "4 sacks · 7 TFL · 8 QB hits"
+        },
+        {
+          "name": "Alex Wright",
+          "pos": "DE",
+          "team": "CLE",
+          "year": 2023,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 4 TFL · 5 QB hits"
+        },
+        {
+          "name": "Derek Barnett",
+          "pos": "DE",
+          "team": "HOU",
+          "year": 2025,
+          "val": 5,
+          "tier": "low",
+          "note": "5 sacks · 8 TFL · 10 QB hits"
+        },
+        {
+          "name": "Tyree Wilson",
+          "pos": "DE",
+          "team": "LV",
+          "year": 2025,
+          "val": 4,
+          "tier": "low",
+          "note": "4 sacks · 8 TFL · 6 QB hits"
+        }
+      ]
+    },
+    {
+      "id": "team_wins",
+      "name": "Team Regular-Season Wins",
+      "shortName": "Team Wins",
+      "unit": "wins",
+      "target": 21,
+      "players": [
+        {
+          "name": "New England Patriots",
+          "pos": "TEAM",
+          "team": "NE",
+          "year": 2007,
+          "val": 16,
+          "tier": "high",
+          "note": "16-0 · Only 16-0 regular season in NFL history"
+        },
+        {
+          "name": "Detroit Lions",
+          "pos": "TEAM",
+          "team": "DET",
+          "year": 2024,
+          "val": 15,
+          "tier": "high",
+          "note": "15-2 · Franchise-record wins & NFC No. 1 seed"
+        },
+        {
+          "name": "Kansas City Chiefs",
+          "pos": "TEAM",
+          "team": "KC",
+          "year": 2024,
+          "val": 15,
+          "tier": "high",
+          "note": "15-2 · AFC No. 1 seed & Super Bowl LIX finalist"
+        },
+        {
+          "name": "Philadelphia Eagles",
+          "pos": "TEAM",
+          "team": "PHI",
+          "year": 2024,
+          "val": 14,
+          "tier": "high",
+          "note": "14-3 · Super Bowl LIX champions"
+        },
+        {
+          "name": "Seattle Seahawks",
+          "pos": "TEAM",
+          "team": "SEA",
+          "year": 2025,
+          "val": 14,
+          "tier": "high",
+          "note": "14-3 · NFC West champions"
+        },
+        {
+          "name": "Denver Broncos",
+          "pos": "TEAM",
+          "team": "DEN",
+          "year": 2025,
+          "val": 14,
+          "tier": "high",
+          "note": "14-3 · AFC West champions"
+        },
+        {
+          "name": "Jacksonville Jaguars",
+          "pos": "TEAM",
+          "team": "JAX",
+          "year": 2025,
+          "val": 13,
+          "tier": "high",
+          "note": "13-4 · AFC South champions"
+        },
+        {
+          "name": "Buffalo Bills",
+          "pos": "TEAM",
+          "team": "BUF",
+          "year": 2024,
+          "val": 13,
+          "tier": "high",
+          "note": "13-4 · AFC East champions"
+        },
+        {
+          "name": "Baltimore Ravens",
+          "pos": "TEAM",
+          "team": "BAL",
+          "year": 2023,
+          "val": 13,
+          "tier": "high",
+          "note": "13-4 · AFC No. 1 seed (Lamar Jackson MVP)"
+        },
+        {
+          "name": "Washington Commanders",
+          "pos": "TEAM",
+          "team": "WAS",
+          "year": 2024,
+          "val": 12,
+          "tier": "high",
+          "note": "12-5 · Jayden Daniels rookie breakout & NFC title game"
+        },
+        {
+          "name": "Kansas City Chiefs",
+          "pos": "TEAM",
+          "team": "KC",
+          "year": 2023,
+          "val": 11,
+          "tier": "high",
+          "note": "11-6 · Super Bowl LVIII champions"
+        },
+        {
+          "name": "Houston Texans",
+          "pos": "TEAM",
+          "team": "HOU",
+          "year": 2024,
+          "val": 10,
+          "tier": "mid",
+          "note": "10-7 · Back-to-back AFC South champions"
+        },
+        {
+          "name": "Pittsburgh Steelers",
+          "pos": "TEAM",
+          "team": "PIT",
+          "year": 2024,
+          "val": 10,
+          "tier": "mid",
+          "note": "10-7 · Mike Tomlin's 18th straight non-losing season"
+        },
+        {
+          "name": "Tampa Bay Buccaneers",
+          "pos": "TEAM",
+          "team": "TB",
+          "year": 2024,
+          "val": 10,
+          "tier": "mid",
+          "note": "10-7 · Fourth straight NFC South title"
+        },
+        {
+          "name": "Los Angeles Rams",
+          "pos": "TEAM",
+          "team": "LAR",
+          "year": 2024,
+          "val": 10,
+          "tier": "mid",
+          "note": "10-7 · NFC West champions"
+        },
+        {
+          "name": "Green Bay Packers",
+          "pos": "TEAM",
+          "team": "GB",
+          "year": 2023,
+          "val": 9,
+          "tier": "mid",
+          "note": "9-8 · Jordan Love's first year as starter & playoff win"
+        },
+        {
+          "name": "Cincinnati Bengals",
+          "pos": "TEAM",
+          "team": "CIN",
+          "year": 2024,
+          "val": 9,
+          "tier": "mid",
+          "note": "9-8 · Joe Burrow led NFL in passing yards & TDs"
+        },
+        {
+          "name": "Indianapolis Colts",
+          "pos": "TEAM",
+          "team": "IND",
+          "year": 2023,
+          "val": 9,
+          "tier": "mid",
+          "note": "9-8 · Narrowly missed AFC South title in Week 18"
+        },
+        {
+          "name": "New Orleans Saints",
+          "pos": "TEAM",
+          "team": "NO",
+          "year": 2023,
+          "val": 9,
+          "tier": "mid",
+          "note": "9-8 · Finished tied atop NFC South"
+        },
+        {
+          "name": "Atlanta Falcons",
+          "pos": "TEAM",
+          "team": "ATL",
+          "year": 2024,
+          "val": 8,
+          "tier": "mid",
+          "note": "8-9 · Bijan Robinson 1,456 rush yds"
+        },
+        {
+          "name": "Miami Dolphins",
+          "pos": "TEAM",
+          "team": "MIA",
+          "year": 2024,
+          "val": 8,
+          "tier": "mid",
+          "note": "8-9 · Late-season playoff push fell short"
+        },
+        {
+          "name": "Arizona Cardinals",
+          "pos": "TEAM",
+          "team": "ARI",
+          "year": 2024,
+          "val": 8,
+          "tier": "mid",
+          "note": "8-9 · Doubled win total from 2023"
+        },
+        {
+          "name": "Dallas Cowboys",
+          "pos": "TEAM",
+          "team": "DAL",
+          "year": 2024,
+          "val": 7,
+          "tier": "mid",
+          "note": "7-10 · Injury-riddled season without Dak Prescott"
+        },
+        {
+          "name": "Minnesota Vikings",
+          "pos": "TEAM",
+          "team": "MIN",
+          "year": 2023,
+          "val": 7,
+          "tier": "mid",
+          "note": "7-10 · Started four different quarterbacks"
+        },
+        {
+          "name": "New York Jets",
+          "pos": "TEAM",
+          "team": "NYJ",
+          "year": 2023,
+          "val": 7,
+          "tier": "mid",
+          "note": "7-10 · Top-5 defense after Aaron Rodgers' Week 1 injury"
+        },
+        {
+          "name": "San Francisco 49ers",
+          "pos": "TEAM",
+          "team": "SF",
+          "year": 2024,
+          "val": 6,
+          "tier": "low",
+          "note": "6-11 · Injury-plagued follow-up to Super Bowl LVIII"
+        },
+        {
+          "name": "Tennessee Titans",
+          "pos": "TEAM",
+          "team": "TEN",
+          "year": 2023,
+          "val": 6,
+          "tier": "low",
+          "note": "6-11 · Derrick Henry's final season in Tennessee"
+        },
+        {
+          "name": "Carolina Panthers",
+          "pos": "TEAM",
+          "team": "CAR",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5-12 · Bryce Young's late-season resurgence"
+        },
+        {
+          "name": "Chicago Bears",
+          "pos": "TEAM",
+          "team": "CHI",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5-12 · Caleb Williams' rookie campaign"
+        },
+        {
+          "name": "Los Angeles Chargers",
+          "pos": "TEAM",
+          "team": "LAC",
+          "year": 2023,
+          "val": 5,
+          "tier": "low",
+          "note": "5-12 · Final season before Jim Harbaugh's arrival"
+        },
+        {
+          "name": "New Orleans Saints",
+          "pos": "TEAM",
+          "team": "NO",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5-12 · Started 2-0 before injuries derailed season"
+        },
+        {
+          "name": "New York Jets",
+          "pos": "TEAM",
+          "team": "NYJ",
+          "year": 2024,
+          "val": 5,
+          "tier": "low",
+          "note": "5-12 · Missed playoffs despite star-studded roster"
+        },
+        {
+          "name": "Indianapolis Colts",
+          "pos": "TEAM",
+          "team": "IND",
+          "year": 2022,
+          "val": 4,
+          "tier": "low",
+          "note": "4-12-1 · Turbulent season with three starting QBs"
+        },
+        {
+          "name": "Las Vegas Raiders",
+          "pos": "TEAM",
+          "team": "LV",
+          "year": 2024,
+          "val": 4,
+          "tier": "low",
+          "note": "4-13 · Brock Bowers set rookie TE receptions record"
+        },
+        {
+          "name": "Washington Commanders",
+          "pos": "TEAM",
+          "team": "WAS",
+          "year": 2023,
+          "val": 4,
+          "tier": "low",
+          "note": "4-13 · Earned No. 2 pick used to draft Jayden Daniels"
+        },
+        {
+          "name": "Cleveland Browns",
+          "pos": "TEAM",
+          "team": "CLE",
+          "year": 2024,
+          "val": 3,
+          "tier": "low",
+          "note": "3-14 · Finished last in AFC North"
+        },
+        {
+          "name": "New York Giants",
+          "pos": "TEAM",
+          "team": "NYG",
+          "year": 2024,
+          "val": 3,
+          "tier": "low",
+          "note": "3-14 · Malik Nabers' 109-catch rookie year"
+        },
+        {
+          "name": "Tennessee Titans",
+          "pos": "TEAM",
+          "team": "TEN",
+          "year": 2024,
+          "val": 3,
+          "tier": "low",
+          "note": "3-14 · Earned No. 1 overall pick in 2025 NFL Draft"
+        },
+        {
+          "name": "Arizona Cardinals",
+          "pos": "TEAM",
+          "team": "ARI",
+          "year": 2025,
+          "val": 3,
+          "tier": "low",
+          "note": "3-14 · Rough 2025 finish in a loaded NFC West"
+        },
+        {
+          "name": "Los Angeles Chargers",
+          "pos": "TEAM",
+          "team": "LAC",
+          "year": 2024,
+          "val": 11,
+          "tier": "high",
+          "note": "11-6 · Jim Harbaugh's playoff turnaround in Year 1"
+        }
+      ]
+    },
+    {
+      "id": "pro_bowls",
+      "name": "Career Pro Bowls",
+      "shortName": "Pro Bowls",
+      "unit": "Pro Bowls",
+      "target": 21,
+      "players": [
+        {
+          "name": "Tom Brady",
+          "pos": "QB",
+          "team": "NE",
+          "year": "2000–2022",
+          "era": "2000–2022",
+          "val": 15,
+          "tier": "high",
+          "note": "15× Pro Bowl · 7× Super Bowl champion & 3× MVP"
+        },
+        {
+          "name": "Peyton Manning",
+          "pos": "QB",
+          "team": "IND",
+          "year": "1998–2015",
+          "era": "1998–2015",
+          "val": 14,
+          "tier": "high",
+          "note": "14× Pro Bowl · 5× NFL MVP & 2× Super Bowl champion"
+        },
+        {
+          "name": "Tony Gonzalez",
+          "pos": "TE",
+          "team": "KC",
+          "year": "1997–2013",
+          "era": "1997–2013",
+          "val": 14,
+          "tier": "high",
+          "note": "14× Pro Bowl · Hall of Fame TE (1,325 career catches)"
+        },
+        {
+          "name": "Bruce Matthews",
+          "pos": "G",
+          "team": "TEN",
+          "year": "1983–2001",
+          "era": "1983–2001",
+          "val": 14,
+          "tier": "high",
+          "note": "14× Pro Bowl · Oilers/Titans Hall of Fame lineman"
+        },
+        {
+          "name": "Jerry Rice",
+          "pos": "WR",
+          "team": "SF",
+          "year": "1985–2004",
+          "era": "1985–2004",
+          "val": 13,
+          "tier": "high",
+          "note": "13× Pro Bowl · NFL all-time leader in rec yds & TDs"
+        },
+        {
+          "name": "Drew Brees",
+          "pos": "QB",
+          "team": "NO",
+          "year": "2001–2020",
+          "era": "2001–2020",
+          "val": 13,
+          "tier": "high",
+          "note": "13× Pro Bowl · Super Bowl XLIV MVP & 80,358 pass yds"
+        },
+        {
+          "name": "Champ Bailey",
+          "pos": "CB",
+          "team": "DEN",
+          "year": "1999–2013",
+          "era": "1999–2013",
+          "val": 12,
+          "tier": "high",
+          "note": "12× Pro Bowl · Most Pro Bowls ever by a cornerback"
+        },
+        {
+          "name": "Larry Fitzgerald",
+          "pos": "WR",
+          "team": "ARI",
+          "year": "2004–2020",
+          "era": "2004–2020",
+          "val": 11,
+          "tier": "high",
+          "note": "11× Pro Bowl · 17 seasons all with Arizona Cardinals"
+        },
+        {
+          "name": "Bruce Smith",
+          "pos": "DE",
+          "team": "BUF",
+          "year": "1985–2003",
+          "era": "1985–2003",
+          "val": 11,
+          "tier": "high",
+          "note": "11× Pro Bowl · NFL all-time sack leader (200.0)"
+        },
+        {
+          "name": "Derrick Brooks",
+          "pos": "LB",
+          "team": "TB",
+          "year": "1995–2008",
+          "era": "1995–2008",
+          "val": 11,
+          "tier": "high",
+          "note": "11× Pro Bowl · 2002 DPOY & Super Bowl XXXVII champ"
+        },
+        {
+          "name": "Aaron Donald",
+          "pos": "DT",
+          "team": "LAR",
+          "year": "2014–2023",
+          "era": "2014–2023",
+          "val": 10,
+          "tier": "mid",
+          "note": "10× Pro Bowl · 3× NFL Defensive Player of the Year"
+        },
+        {
+          "name": "Barry Sanders",
+          "pos": "RB",
+          "team": "DET",
+          "year": "1989–1998",
+          "era": "1989–1998",
+          "val": 10,
+          "tier": "mid",
+          "note": "10× Pro Bowl · Made Pro Bowl in all 10 NFL seasons"
+        },
+        {
+          "name": "Joe Thomas",
+          "pos": "OT",
+          "team": "CLE",
+          "year": "2007–2017",
+          "era": "2007–2017",
+          "val": 10,
+          "tier": "mid",
+          "note": "10× Pro Bowl · 10,363 consecutive snaps played"
+        },
+        {
+          "name": "Ed Reed",
+          "pos": "S",
+          "team": "BAL",
+          "year": "2002–2013",
+          "era": "2002–2013",
+          "val": 9,
+          "tier": "mid",
+          "note": "9× Pro Bowl · 2004 DPOY & 64 career interceptions"
+        },
+        {
+          "name": "Brian Dawkins",
+          "pos": "S",
+          "team": "PHI",
+          "year": "1996–2011",
+          "era": "1996–2011",
+          "val": 9,
+          "tier": "mid",
+          "note": "9× Pro Bowl · Hall of Fame Eagles safety ('Weapon X')"
+        },
+        {
+          "name": "Dan Marino",
+          "pos": "QB",
+          "team": "MIA",
+          "year": "1983–1999",
+          "era": "1983–1999",
+          "val": 9,
+          "tier": "mid",
+          "note": "9× Pro Bowl · 1984 NFL MVP & 420 career pass TDs"
+        },
+        {
+          "name": "Walter Jones",
+          "pos": "OT",
+          "team": "SEA",
+          "year": "1997–2008",
+          "era": "1997–2008",
+          "val": 9,
+          "tier": "mid",
+          "note": "9× Pro Bowl · Hall of Fame Seahawks left tackle"
+        },
+        {
+          "name": "Tim Brown",
+          "pos": "WR",
+          "team": "LV",
+          "year": "1988–2004",
+          "era": "1988–2004",
+          "val": 9,
+          "tier": "mid",
+          "note": "9× Pro Bowl · Hall of Fame Raiders WR (Los Angeles/Oakland)"
+        },
+        {
+          "name": "DeMarcus Ware",
+          "pos": "OLB",
+          "team": "DAL",
+          "year": "2005–2016",
+          "era": "2005–2016",
+          "val": 9,
+          "tier": "mid",
+          "note": "9× Pro Bowl · 138.5 career sacks & Super Bowl 50 champ"
+        },
+        {
+          "name": "Brian Urlacher",
+          "pos": "LB",
+          "team": "CHI",
+          "year": "2000–2012",
+          "era": "2000–2012",
+          "val": 8,
+          "tier": "mid",
+          "note": "8× Pro Bowl · 2005 DPOY & Bears Hall of Fame MLB"
+        },
+        {
+          "name": "Troy Polamalu",
+          "pos": "S",
+          "team": "PIT",
+          "year": "2003–2014",
+          "era": "2003–2014",
+          "val": 8,
+          "tier": "mid",
+          "note": "8× Pro Bowl · 2010 DPOY & 2× Super Bowl champion"
+        },
+        {
+          "name": "Luke Kuechly",
+          "pos": "LB",
+          "team": "CAR",
+          "year": "2012–2019",
+          "era": "2012–2019",
+          "val": 7,
+          "tier": "mid",
+          "note": "7× Pro Bowl · 2013 DPOY & 5× First-Team All-Pro"
+        },
+        {
+          "name": "Julio Jones",
+          "pos": "WR",
+          "team": "ATL",
+          "year": "2011–2023",
+          "era": "2011–2023",
+          "val": 7,
+          "tier": "mid",
+          "note": "7× Pro Bowl · 13,703 career receiving yards"
+        },
+        {
+          "name": "Darrelle Revis",
+          "pos": "CB",
+          "team": "NYJ",
+          "year": "2007–2017",
+          "era": "2007–2017",
+          "val": 7,
+          "tier": "mid",
+          "note": "7× Pro Bowl · 'Revis Island' Hall of Fame cornerback"
+        },
+        {
+          "name": "Calvin Johnson",
+          "pos": "WR",
+          "team": "DET",
+          "year": "2007–2015",
+          "era": "2007–2015",
+          "val": 6,
+          "tier": "low",
+          "note": "6× Pro Bowl · 'Megatron' & 1,964-yd record holder"
+        },
+        {
+          "name": "Randy Moss",
+          "pos": "WR",
+          "team": "MIN",
+          "year": "1998–2012",
+          "era": "1998–2012",
+          "val": 6,
+          "tier": "low",
+          "note": "6× Pro Bowl · 156 career receiving TDs (2nd all-time)"
+        },
+        {
+          "name": "Clay Matthews",
+          "pos": "LB",
+          "team": "GB",
+          "year": "2009–2019",
+          "era": "2009–2019",
+          "val": 6,
+          "tier": "low",
+          "note": "6× Pro Bowl · Super Bowl XLV champion pass rusher"
+        },
+        {
+          "name": "J.J. Watt",
+          "pos": "DE",
+          "team": "HOU",
+          "year": "2011–2022",
+          "era": "2011–2022",
+          "val": 5,
+          "tier": "low",
+          "note": "5× Pro Bowl · 3× NFL Defensive Player of the Year"
+        },
+        {
+          "name": "LaDainian Tomlinson",
+          "pos": "RB",
+          "team": "LAC",
+          "year": "2001–2011",
+          "era": "2001–2011",
+          "val": 5,
+          "tier": "low",
+          "note": "5× Pro Bowl · 2006 NFL MVP (San Diego Chargers)"
+        },
+        {
+          "name": "Tony Boselli",
+          "pos": "OT",
+          "team": "JAX",
+          "year": "1995–2001",
+          "era": "1995–2001",
+          "val": 5,
+          "tier": "low",
+          "note": "5× Pro Bowl · First Jaguars player in Hall of Fame"
+        },
+        {
+          "name": "Rob Gronkowski",
+          "pos": "TE",
+          "team": "NE",
+          "year": "2010–2021",
+          "era": "2010–2021",
+          "val": 5,
+          "tier": "low",
+          "note": "5× Pro Bowl · 4× Super Bowl champion tight end"
+        },
+        {
+          "name": "Eli Manning",
+          "pos": "QB",
+          "team": "NYG",
+          "year": "2004–2019",
+          "era": "2004–2019",
+          "val": 4,
+          "tier": "low",
+          "note": "4× Pro Bowl · 2× Super Bowl MVP"
+        },
+        {
+          "name": "Matt Ryan",
+          "pos": "QB",
+          "team": "ATL",
+          "year": "2008–2022",
+          "era": "2008–2022",
+          "val": 4,
+          "tier": "low",
+          "note": "4× Pro Bowl · 2016 NFL MVP & 62,792 career pass yds"
+        },
+        {
+          "name": "Boomer Esiason",
+          "pos": "QB",
+          "team": "CIN",
+          "year": "1984–1997",
+          "era": "1984–1997",
+          "val": 4,
+          "tier": "low",
+          "note": "4× Pro Bowl · 1988 NFL MVP & AFC champion"
+        },
+        {
+          "name": "Cam Newton",
+          "pos": "QB",
+          "team": "CAR",
+          "year": "2011–2021",
+          "era": "2011–2021",
+          "val": 3,
+          "tier": "low",
+          "note": "3× Pro Bowl · 2015 NFL MVP & 75 career rush TDs"
+        },
+        {
+          "name": "Maurice Jones-Drew",
+          "pos": "RB",
+          "team": "JAX",
+          "year": "2006–2014",
+          "era": "2006–2014",
+          "val": 3,
+          "tier": "low",
+          "note": "3× Pro Bowl · 2011 NFL rushing champion (1,606 yds)"
+        },
+        {
+          "name": "Clinton Portis",
+          "pos": "RB",
+          "team": "WAS",
+          "year": "2002–2010",
+          "era": "2002–2010",
+          "val": 2,
+          "tier": "low",
+          "note": "2× Pro Bowl · 9,923 career rushing yards"
+        },
+        {
+          "name": "Matt Forte",
+          "pos": "RB",
+          "team": "CHI",
+          "year": "2008–2017",
+          "era": "2008–2017",
+          "val": 2,
+          "tier": "low",
+          "note": "2× Pro Bowl · 14,468 career scrimmage yards"
         }
       ]
     }
