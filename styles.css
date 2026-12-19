@@ -1294,3 +1294,37 @@ html, body { height: 100%; overflow: hidden; }
   }
   .top-bar #btn-shop, .top-bar #btn-sound, .top-bar #btn-help { align-self: center; }
 }
+
+/* ===== v7.2: zero-scroll main game screens =====
+   The page itself never scrolls; each tab's <main> is a fixed-height flex column and the felt
+   flexes to fill whatever is left, so every card, button and the footer stay above the fold. */
+html, body { height: 100vh; height: 100dvh; overflow: hidden; }
+.app-shell { height: 100vh; height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.game-main, #daily-view, #game-main { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.game-main > .felt-table { flex: 1 1 auto; min-height: 0; }
+.app-footer { flex-shrink: 0; }
+#game-main .cards-row { min-height: 0; }
+#game-main .hand-zone { min-height: 0; }
+
+/* Short screens (<= 760px tall, e.g. 375x667): tighten vertical rhythm and card heights. */
+@media (max-height: 760px) {
+  .app-shell { padding-top: 6px; padding-bottom: 4px; gap: 5px; }
+  .game-main { gap: 5px; }
+  .app-footer { font-size: 8.5px; line-height: 1.25; padding-top: 0; }
+  #game-main .cap-strip { padding-top: 4px; padding-bottom: 4px; }
+  #game-main .cap-strip-sub { margin-top: 2px; }
+  #game-main .felt-table { padding: 7px 8px; gap: 5px; justify-content: space-around; }
+  #game-main .hand-zone { gap: 4px; }
+  #game-main .bj-card { height: clamp(76px, 13.2dvh, 100px); }
+  #game-main .center-band { gap: 4px; }
+  #game-main .outcome-stamp { padding-top: 5px; padding-bottom: 5px; }
+  .action-rail .btn-act { min-height: 48px; }
+  .bet-bar { gap: 5px; }
+  .bet-pill { min-height: 36px; }
+  #bet-bar .btn-next-wide { min-height: 46px; }
+  .btn-rebuy { min-height: 32px; }
+  .scout-tray { padding: 6px 8px 7px; bottom: 6px; }
+  .scout-head { margin-bottom: 5px; }
+  .scout-btn { padding: 6px 8px 6px; gap: 3px; }
+  .d21-felt { padding: 8px; gap: 6px; }
+}
