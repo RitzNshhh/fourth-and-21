@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;" />
   <meta name="theme-color" content="#090D16" />
   <title>4TH &amp; 21 — Hit 21 with Real NFL Stats</title>
-  <meta name="description" content="NFL Blackjack to 21 with real NFL TDs, sacks, team wins and Pro Bowls. Hit blind, Stand on 17+, or Double Down. 21 = Blackjack, 22+ = Bust." />
+  <meta name="description" content="Daily 21: draft 3 of 8 blind mixed-stat NFL cards to hit 21. Blackjack: endless NFL Blackjack with a mixed deck of real Rush TDs, Rec TDs, Sacks, Team Wins and Pro Bowls." />
   <meta property="og:title" content="4TH &amp; 21 — Hit 21 with Real NFL Stats" />
   <meta property="og:description" content="Beat the Defense to 21 without busting. Real NFL TDs, Sacks, Team Wins &amp; Pro Bowls — Hit blind, Stand, or Double Down." />
   <meta property="og:type" content="website" />
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://ritznshhh.github.io/fourth-and-21/og-image.png" />
   <meta name="twitter:title" content="4TH &amp; 21 — Hit 21 with Real NFL Stats" />
-  <meta name="twitter:description" content="NFL Blackjack to 21 with real NFL stats. 21 = Blackjack, 22+ = Bust. Defense stands on 17." />
+  <meta name="twitter:description" content="Daily 21 puzzle + endless NFL Blackjack with real NFL stats. 21 = perfect, 22+ = Bust." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090D16'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='14' transform='rotate(-32 32 32)' fill='%23A0522D' stroke='%23E8FF47' stroke-width='3'/%3E%3Cpath d='M25 27l14 10M29 24l-2 4M33 27l-2 4M37 30l-2 4' stroke='%23F8FAFC' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,35 +28,79 @@
 <body>
   <div class="app-shell">
     <header class="top-bar">
-      <div class="wordmark" aria-label="4th and 21">
-        <span class="wordmark-accent">4TH</span><span class="wordmark-main">&amp; 21</span>
+      <div class="brand-cluster">
+        <div class="wordmark" aria-label="4th and 21">
+          <span class="wordmark-accent">4TH</span><span class="wordmark-main">&amp; 21</span>
+        </div>
+        <span id="rank-pill" class="rank-pill mono" title="Equipped rank badge">ROOKIE</span>
       </div>
       <div class="top-controls">
         <div class="mode-switch" role="tablist" aria-label="Game Mode">
-          <button id="btn-mode-daily" class="mode-btn active" role="tab" aria-selected="true">Daily</button>
-          <button id="btn-mode-endless" class="mode-btn" role="tab" aria-selected="false">Endless</button>
+          <button id="btn-tab-daily" class="mode-btn active" role="tab" aria-selected="true">DAILY 21</button>
+          <button id="btn-tab-bj" class="mode-btn" role="tab" aria-selected="false">BLACKJACK</button>
         </div>
-        <button id="btn-hard" class="ctrl-pill mono" aria-pressed="false" title="Hard Mode: Defense stands on 18, +25 bonus">⚡</button>
+        <button id="btn-hard" class="ctrl-pill mono hidden" aria-pressed="false" title="Hard Mode: Defense stands on 18, +25 bonus">⚡</button>
+        <button id="btn-shop" class="ctrl-pill shop-pill" aria-label="Shop" title="Shop: themes, card backs &amp; rank badges"><span aria-hidden="true">🎨</span><span id="shop-bank" class="shop-bank mono">0</span></button>
         <button id="btn-sound" class="ctrl-pill" aria-pressed="true" aria-label="Sound on" title="Toggle sound">🔊</button>
         <button id="btn-help" class="ctrl-pill" aria-label="How to Play" title="How to Play">?</button>
       </div>
     </header>
 
-    <div id="cat-filter-bar" class="cat-filter-bar hidden" role="group" aria-label="Stat Category Filter">
-      <button class="filter-chip active mono" data-cat="all">ALL</button>
-      <button class="filter-chip mono" data-cat="rush_td">RUSH TD</button>
-      <button class="filter-chip mono" data-cat="rec_td">REC TD</button>
-      <button class="filter-chip mono" data-cat="sacks">SACKS</button>
-      <button class="filter-chip mono" data-cat="team_wins">TEAM WINS</button>
-      <button class="filter-chip mono" data-cat="pro_bowls">PRO BOWLS</button>
-    </div>
+    <!-- ======== TAB 1: DAILY 21 ======== -->
+    <main id="daily-view" class="game-main daily-view">
+      <div class="cap-strip">
+        <div class="cap-strip-top">
+          <div class="cap-left">
+            <span id="d21-date" class="cat-pill mono">DAILY 21</span>
+            <span class="hand-badge mono">MIXED DECK · 8 CARDS</span>
+          </div>
+          <div class="cap-right mono">
+            <span id="d21-streak" class="streak-chip" title="Daily 21 streak">🔥 0</span>
+            <span class="cap-readout">TARGET: 21</span>
+          </div>
+        </div>
+      </div>
 
-    <main id="game-main" class="game-main">
+      <section class="felt-table d21-felt" aria-live="polite">
+        <div class="d21-intro mono" id="d21-intro">DRAFT 3 STARTERS · BENCH THE OTHER 5 · GET AS CLOSE TO 21 AS YOU CAN</div>
+        <div id="d21-grid" class="d21-grid" aria-label="Daily 21 cards"></div>
+
+        <div class="line21-pill d21-meter">
+          <div class="line21-top mono">
+            <span class="line21-title">THE 21 LINE</span>
+            <span id="d21-helper" class="line21-helper">0 / 21 · PICK 3 STARTERS</span>
+          </div>
+          <div class="line21-bar">
+            <div id="d21-fill" class="line21-fill"></div>
+            <div class="line21-target" title="21"></div>
+          </div>
+          <div class="line21-ticks mono">
+            <span>0</span>
+            <span>21 = PERFECT · 22+ = BUST</span>
+            <span class="t-bj">21</span>
+          </div>
+        </div>
+
+        <div id="d21-result" class="d21-result hidden">
+          <div id="d21-stamp" class="outcome-stamp"></div>
+          <div id="d21-combo-note" class="d21-combo-note mono"></div>
+          <button id="btn-d21-share" class="btn-share" type="button">SHARE RESULT FOR X</button>
+          <div class="d21-foot mono">
+            <span id="d21-streak-line">🔥 Daily Streak: 0</span>
+            <span id="d21-timer"></span>
+          </div>
+          <button id="btn-d21-bj" class="btn-secondary-wide" type="button">PLAY BLACKJACK →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======== TAB 2: BLACKJACK (ENDLESS) ======== -->
+    <main id="game-main" class="game-main hidden">
       <div id="cap-strip" class="cap-strip">
         <div class="cap-strip-top">
           <div class="cap-left">
-            <span id="cat-pill" class="cat-pill mono">RUSHING TDS</span>
-            <span id="hand-badge" class="hand-badge mono">HAND 1/3</span>
+            <span id="cat-pill" class="cat-pill mono">MIXED DECK · ALL 5 STATS</span>
+            <span id="hand-badge" class="hand-badge mono">HAND #1</span>
           </div>
           <div class="cap-right mono">
             <span id="streak-chip" class="streak-chip" title="Streak">🔥 0</span>
@@ -82,7 +126,7 @@
         <div class="center-band">
           <div class="line21-pill">
             <div class="line21-top mono">
-              <span id="line21-cat" class="line21-title">YOUR HAND</span>
+              <span id="line21-cat" class="line21-title">ALL 5 STATS · TARGET 21</span>
               <span id="line21-helper" class="line21-helper">0 / 21 · TARGET: 21</span>
             </div>
             <div class="line21-bar">
@@ -137,28 +181,13 @@
       </div>
 
       <div id="next-bar" class="next-bar hidden">
-        <button id="btn-next-hand" class="btn-next-wide" type="button">NEXT HAND →</button>
+        <button id="btn-next-hand" class="btn-next-wide" type="button">DEAL NEXT HAND →</button>
       </div>
-
-      <section id="summary-card" class="summary-card hidden">
-        <div class="summary-head">
-          <div id="summary-kicker" class="summary-kicker mono">DAILY 3-HAND FINAL</div>
-          <div id="summary-score" class="summary-score">0/3 HANDS · +0 PTS</div>
-          <div id="summary-sub" class="summary-sub">🔥 Daily Streak: 1</div>
-        </div>
-        <div id="summary-hands" class="summary-hands"></div>
-        <div class="summary-actions">
-          <button id="btn-share" class="btn-share" type="button">SHARE SCORE FOR X</button>
-          <button id="btn-play-endless" class="btn-secondary-wide" type="button">PLAY ENDLESS TABLE →</button>
-        </div>
-        <div id="next-daily-timer" class="next-daily-timer mono hidden"></div>
-      </section>
     </main>
 
     <footer class="app-footer mono">
-      <span id="footer-count">192 VERIFIED NFL STAT CARDS</span>
-      <span>·</span>
-      <span>21 = BLACKJACK · 22+ = BUST</span>
+      <span id="footer-count">180 VERIFIED ERA-BALANCED 2–11 CARDS · ALL 32 TEAMS · 5 MIXED STATS</span>
+      <span class="footer-rule">· 21 = PERFECT · 22+ = BUST</span>
     </footer>
   </div>
 
@@ -169,12 +198,16 @@
         <button id="btn-close-help" class="ctrl-pill" type="button" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-        <p class="modal-lead">Real Blackjack with real NFL stats. Get closer to <strong>21</strong> than the Defense without going over. <strong>21 = Blackjack · 22+ = Bust.</strong></p>
+        <p class="modal-lead"><strong>Mixed Deck:</strong> every card comes from <strong>180 verified era-balanced NFL stat cards worth 2–11</strong>, mixing all 5 stats: <span class="stat-badge mono stat-rush_td"><span class="sb-full">RUSH TDs</span></span> <span class="stat-badge mono stat-rec_td"><span class="sb-full">REC TDs</span></span> <span class="stat-badge mono stat-sacks"><span class="sb-full">SACKS</span></span> <span class="stat-badge mono stat-team_wins"><span class="sb-full">TEAM WINS</span></span> <span class="stat-badge mono stat-pro_bowls"><span class="sb-full">PRO BOWLS</span></span>. The badge on each card tells you which stat it is.</p>
+        <p class="modal-lead"><strong>📅 DAILY 21:</strong> the same 8 blind cards for everyone, every day. Tap to draft <strong>3 Starters</strong> and bench the other 5. Each tap flips that card to reveal its stat. Get as close to <strong>21</strong> as you can: <strong>exact 21 = PERFECT 21</strong>, <strong>22+ = Bust</strong>. Every puzzle has at least one Perfect 21 combo, revealed with a <strong>★ 21 COMBO</strong> highlight at the end. Share a spoiler-free grid!</p>
+        <p class="modal-lead"><strong>🃏 BLACKJACK (Endless):</strong> real Blackjack to 21 against the Defense. <strong>21 = Blackjack · 22+ = Bust.</strong></p>
         <ul class="rules-list">
           <li><strong>The Deal:</strong> You get 2 face-up NFL stat cards. Defense gets 1 face-up card + 1 hidden <strong>Hole Card</strong>. Open with exactly 21 and it's a <strong>Natural Blackjack</strong>.</li>
           <li><strong>HIT:</strong> Pick 1 of 2 <strong>blind</strong> cards (the number is hidden). The card you didn't pick reveals what you dodged. Hit exactly 21 and you auto-Stand.</li>
           <li><strong>STAND:</strong> Lock your hand. Defense flips its Hole Card and draws until <strong id="help-stand">17</strong>+ (or busts at 22+).</li>
           <li><strong>DOUBLE (2×):</strong> On your opening 2 cards, double your stakes for 1 final blind card, then auto-Stand.</li>
+          <li><strong>⚡ HARD:</strong> Defense stands on <strong>18</strong> instead of 17, and every win or Blackjack earns a <strong>+25 bonus</strong>.</li>
+          <li><strong>Fair deck:</strong> a shuffled mixed shoe dealt straight off the top. Only an 11 + 11 opening pair is swapped, so no opening hand busts.</li>
         </ul>
         <div class="scoring-grid mono">
           <div class="sc-row"><span class="sc-badge bj">21</span><span>BLACKJACK · <strong id="sc-bj-pts">+150</strong> (2× +300)</span></div>
@@ -182,8 +215,37 @@
           <div class="sc-row"><span class="sc-badge push">TIE</span><span>PUSH · <strong>0 PTS</strong></span></div>
           <div class="sc-row"><span class="sc-badge bust">22+</span><span>BUST · <strong>0 PTS</strong></span></div>
         </div>
-        <button id="btn-start-playing" class="btn-next-wide" type="button">DEAL ME IN 🃏</button>
+        <button id="btn-start-playing" class="btn-next-wide" type="button">LET'S GO 🃏</button>
       </div>
+    </div>
+  </div>
+
+
+  <div id="shop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card shop-card">
+      <div class="modal-head">
+        <h2 id="shop-title">🎨 SHOP</h2>
+        <div class="shop-head-right">
+          <span class="shop-balance mono" title="Spendable points"><span aria-hidden="true">💰</span> <strong id="shop-balance">0</strong> PTS</span>
+          <button id="btn-close-shop" class="ctrl-pill" type="button" aria-label="Close Shop">✕</button>
+        </div>
+      </div>
+      <div class="shop-tabs" role="tablist" aria-label="Shop sections">
+        <button id="shop-tab-themes" class="shop-tab mono active" role="tab" aria-selected="true" type="button">TABLE THEMES &amp; CARD BACKS</button>
+        <button id="shop-tab-badges" class="shop-tab mono" role="tab" aria-selected="false" type="button">RANK BADGES</button>
+      </div>
+      <p class="shop-earn mono">EARN: DAILY 21 PERFECT +300 · 20 +200 · 19 +150 · 17–18 +100 · ≤16 +50 · BLACKJACK WIN +100 · BJ +150 · 2× DOUBLE · +25 HARD</p>
+      <div id="shop-themes" class="shop-section" role="tabpanel">
+        <div class="shop-sub mono">CORE THEMES</div>
+        <div id="shop-core-grid" class="shop-grid"></div>
+        <div class="shop-sub mono">NFL TEAM PALETTES · 300 PTS EACH</div>
+        <div id="shop-team-grid" class="shop-grid shop-grid-teams"></div>
+      </div>
+      <div id="shop-badges" class="shop-section hidden" role="tabpanel">
+        <div class="shop-sub mono">RANK BADGES · SHOW OFF IN THE HEADER &amp; ON YOUR DAILY 21 SHARE</div>
+        <div id="shop-badge-grid" class="shop-grid"></div>
+      </div>
+      <div id="shop-msg" class="shop-msg mono" aria-live="polite"></div>
     </div>
   </div>
 

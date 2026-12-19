@@ -1,48 +1,66 @@
 # 4TH & 21 — Hit 21 with Real NFL Stats
 
-Literal-21 NFL Blackjack. Get closer to **21** than the Defense without going over.
+Two ways to play to **21** with real NFL stats: the daily **DAILY 21** puzzle and endless **BLACKJACK**.
 
 **Play:** https://ritznshhh.github.io/fourth-and-21/
 
-## How to play
+## 📅 DAILY 21 (default tab)
+
+A competitive daily puzzle: the same 8 blind cards for everyone, every day.
+
+- 8 blind mixed-stat cards from the verified 2–11 deck, each showing team, year/span, name, and a colored stat badge (Rush TDs, Rec TDs, Sacks, Team Wins, Pro Bowls). The value stays hidden as `???`.
+- Tap to draft **3 Starters** and bench the other 5. Each tap flips that card to reveal its stat and updates **THE 21 LINE**.
+- Get as close to **21** as you can: **exact 21 = PERFECT 21**, **22+ = Bust**.
+- Every daily puzzle has at least one 3-card combo that sums to exactly 21. When the round ends, all benched cards flip and one **★ 21 COMBO** is highlighted.
+- The puzzle is generated from the date (`YYYY-MM-DD`), so it changes at local midnight.
+- Your result and daily streak are saved in your browser and survive a reload.
+- **Share Result for X** copies a spoiler-free 8-square grid (🟩 picked and Perfect 21, 🟨 picked, 🟥 picked and busted, ⬜ benched), your score, and your equipped rank badge.
+
+## 🃏 BLACKJACK (Endless)
+
+Real Blackjack to 21 against the Defense with the mixed-stat deck.
 
 - **Target: 21.** 21 = Blackjack. 22+ = Bust.
-- You are dealt 2 face-up NFL stat cards. The Defense gets 1 face-up card and 1 hidden Hole Card.
-- Open with exactly 21 and it's a **Natural Blackjack**.
-- **HIT:** pick 1 of 2 blind cards (the number is hidden). The card you didn't pick reveals what you dodged. Hit exactly 21 and you auto-Stand.
+- Every card is dealt from one shuffled shoe mixing all 5 stats. A colored badge on every card (yours, the Defense's, and the blind Scout Pick cards) shows which stat it is.
+- You get 2 face-up cards. The Defense gets 1 face-up card and 1 hidden Hole Card. Open with exactly 21 and it's a **Natural Blackjack**.
+- **HIT:** pick 1 of 2 blind cards (the number is hidden, the stat badge is visible). The card you didn't pick reveals what you dodged. Hit exactly 21 and you auto-Stand.
 - **STAND:** lock your hand. The Defense flips its Hole Card and draws until 17+ (18+ in Hard Mode), or busts at 22+.
 - **DOUBLE (2×):** on your opening 2 cards, double your stakes for 1 final blind card, then auto-Stand.
+- **Hard Mode (⚡):** the Defense stands on 18, and every win or Blackjack earns +25 bonus.
+- Tracks your streak and points.
 
-## Scoring
+### Fair deck
 
-| Result | Points |
+The shoe holds the **180 verified era-balanced cards worth 2–11** and is shuffled with an unbiased Fisher-Yates shuffle (`Math.random()`), then dealt straight off the top to both you and the Defense. Nothing is cherry-picked. The only guard: an 11 + 11 opening pair (the only possible 2-card bust) swaps its second card with the next non-11 card in the shoe, so no opening hand ever busts.
+
+## 🎨 Shop (cosmetics only)
+
+Both modes add points to a shared points bank saved in your browser:
+
+| Daily 21 result | Points |
 | --- | --- |
-| Blackjack (21) | +150 (Double +300) |
-| Win | +100 (Double +200) |
-| Push | 0 |
-| Loss / Bust | 0 |
+| Perfect 21 | +300 |
+| 20 | +200 |
+| 19 | +150 |
+| 17–18 | +100 |
+| 16 or less | +50 |
+| Bust | 0 |
 
-Hard Mode: the Defense stands on 18, and every win or Blackjack earns +25 bonus.
+Blackjack: Win +100, Blackjack +150, doubled on a Double, +25 bonus on Hard Mode wins.
 
-## Modes
-
-- **Daily 3-Hand:** the same 3 hands for everyone each day, with a daily streak.
-- **Endless:** deal hand after hand, with an optional category filter (Rush TD, Rec TD, Sacks, Team Wins, Pro Bowls).
-
-## Stat categories
-
-Rushing TDs, Receiving TDs, Sacks, Team Wins, and Pro Bowls. Every card is a real, verified NFL stat shown as a whole number from 2 to 16.
+- **Table Themes & Card Backs:** Classic Turf (free), Championship Gold (400), Midnight Velvet (500), Ice Frost (600), Crimson Casino (750), plus NFL Team Palettes for all 32 teams (300 each).
+- **Rank Badges:** ROOKIE (free) → STARTER (300) → PRO BOWLER (750) → ALL-PRO (1,500) → HALL OF FAMER (3,000) → GOAT (5,000). Your equipped badge shows in the header and on your Daily 21 share.
 
 ## Dataset
 
-**192 verified NFL stat cards**, exactly 6 per franchise across all 32 teams:
+**180 verified era-balanced 2–11 cards · All 32 teams · 5 mixed stats.** 36 cards per category, values are whole numbers from 2 to 11. Each single-season category is split 12/12/12 across 1999–2009, 2010–2019 and 2020–2025; Pro Bowls are career counts for retired legends. Every category includes all 32 teams.
 
-| Category | Cards |
+| Stat | Cards |
 | --- | --- |
-| Single-Season Rushing TDs | 38 |
-| Single-Season Receiving TDs | 38 |
-| Single-Season Sacks | 38 |
-| Team Regular-Season Wins | 40 |
-| Career Pro Bowls | 38 |
+| Single-Season Rushing TDs | 36 |
+| Single-Season Receiving TDs | 36 |
+| Single-Season Sacks | 36 |
+| Team Regular-Season Wins | 36 |
+| Career Pro Bowls | 36 |
 
 Sources: nflverse regular-season player stats and game results (1999–2025), and Pro-Football-Reference Pro Bowl counts (via nflverse draft data), cross-checked with Wikipedia.

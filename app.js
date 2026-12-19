@@ -1,20 +1,23 @@
-// 4TH & 21 v4 — Literal-21 NFL Blackjack Engine
+// 4TH & 21 v6 — DAILY 21 (8-card start/bench puzzle) + BLACKJACK (endless mixed-stat deck)
 (function () {
   "use strict";
 
   const RAW = window.FOURTH_AND_GOAL_DATA || {};
   const TARGET = 21;
-  const STORAGE_KEY = "fag_v4_state";
+  const STORAGE_KEY = "f421_v6_state";
   const LIVE_URL = "https://ritznshhh.github.io/fourth-and-21/";
-  const DAILY_HANDS = 3;
+  const DAILY_CARDS = 8, DAILY_PICKS = 3;
 
   const CATEGORY_META = {
-    rush_td:   { name: "Rushing TDs",   shortName: "Rush TD",   unit: "TD" },
-    rec_td:    { name: "Receiving TDs", shortName: "Rec TD",    unit: "TD" },
-    sacks:     { name: "Sacks",         shortName: "Sacks",     unit: "SK" },
-    team_wins: { name: "Team Wins",     shortName: "Team Wins", unit: "W" },
-    pro_bowls: { name: "Pro Bowls",     shortName: "Pro Bowls", unit: "PB" }
+    rush_td:   { name: "Rushing TDs",   shortName: "Rush TD",   unit: "TD", badge: "RUSH TDs",   badgeShort: "RUSH" },
+    rec_td:    { name: "Receiving TDs", shortName: "Rec TD",    unit: "TD", badge: "REC TDs",    badgeShort: "REC" },
+    sacks:     { name: "Sacks",         shortName: "Sacks",     unit: "SK", badge: "SACKS",      badgeShort: "SACKS" },
+    team_wins: { name: "Team Wins",     shortName: "Team Wins", unit: "W",  badge: "TEAM WINS",  badgeShort: "WINS" },
+    pro_bowls: { name: "Pro Bowls",     shortName: "Pro Bowls", unit: "PB", badge: "PRO BOWLS",  badgeShort: "PRO B" }
   };
+  // v5 unified shoe: only verified cards worth 2–11 (fair, unrigged Blackjack odds).
+  const SHOE_MIN = 2, SHOE_MAX = 11;
+  const RESHUFFLE_AT = 15; // endless: reshuffle a fresh shoe between hands when fewer remain
 
   function safeNum(v, fallback) {
     const n = Number(v);
@@ -49,7 +52,11 @@
       key: catId + "|" + idx + "|" + name + "|" + team + "|" + year,
       name: name, pos: pos, team: team, year: year, val: val,
       note: e.note ? String(e.note) : "",
-      isTeam: isTeam
+      isTeam: isTeam,
+      catId: catId,
+      unit: (CATEGORY_META[catId] || {}).unit || "",
+      badge: (CATEGORY_META[catId] || {}).badge || "",
+      badgeShort: (CATEGORY_META[catId] || {}).badgeShort || ""
     };
   }
 
@@ -71,8 +78,15 @@
     })
     .filter(function (c) { return c.entries.length >= 10; });
 
-  const DATASET_READY = CATEGORIES.length > 0;
-  const TOTAL_ENTRIES = CATEGORIES.reduce(function (s, c) { return s + c.entries.length; }, 0);
+  // Unified mixed shoe: all 5 stat types shuffled together, values 2–11 only.
+  const SHOE_CARDS = [];
+  CATEGORIES.forEach(function (c) {
+    c.entries.forEach(function (e) { if (e.val >= SHOE_MIN && e.val <= SHOE_MAX) SHOE_CARDS.push(e); });
+  });
+  const SHOE_TEAMS = {};
+  SHOE_CARDS.forEach(function (c) { SHOE_TEAMS[c.team] = true; });
+  const DATASET_READY = CATEGORIES.length === 5 && SHOE_CARDS.length >= 40;
+  const TOTAL_ENTRIES = SHOE_CARDS.length;
 
   // ---------- RNG ----------
   function mulberry32(seed) {
@@ -115,8 +129,8 @@
   // ---------- Persistence (numeric fields coerced) ----------
   function loadState() {
     const def = {
-      dailyStreak: 0, lastDailyDate: null, dailyCompleted: {},
-      endlessStreak: 0, endlessBestStreak: 0, endlessPts: 0,
+      d21Streak: 0, d21LastDate: null, d21Results: {}, d21Progress: {},
+      bjStreak: 0, bjBestStreak: 0, bjPts: 0,
       hardMode: false, soundOn: true, seenHelp: false
     };
     try {
@@ -124,49 +138,45 @@
       if (!raw) return def;
       const p = JSON.parse(raw);
       if (!p || typeof p !== "object") return def;
-      const clean = {};
-      if (p.dailyCompleted && typeof p.dailyCompleted === "object") {
-        Object.keys(p.dailyCompleted).forEach(function (k) {
-          const entry = p.dailyCompleted[k];
-          if (entry && Array.isArray(entry.hands)) {
-            clean[k] = { hands: entry.hands.map(cleanHand) };
-          }
+      const results = {}, progress = {};
+      const validPicks = function (arr) {
+        if (!Array.isArray(arr)) return null;
+        const out = [];
+        arr.forEach(function (x) { const n = Number(x); if (Number.isInteger(n) && n >= 0 && n < DAILY_CARDS && out.indexOf(n) < 0) out.push(n); });
+        return out;
+      };
+      if (p.d21Results && typeof p.d21Results === "object") {
+        Object.keys(p.d21Results).forEach(function (k) {
+          const e = p.d21Results[k];
+          const picks = e && validPicks(e.picks);
+          if (picks && picks.length) results[k] = { picks: picks };
+        });
+      }
+      if (p.d21Progress && typeof p.d21Progress === "object") {
+        Object.keys(p.d21Progress).forEach(function (k) {
+          const picks = validPicks(p.d21Progress[k]);
+          if (picks) progress[k] = picks;
         });
       }
       return {
-        dailyStreak: safeNum(p.dailyStreak, 0),
-        lastDailyDate: typeof p.lastDailyDate === "string" ? p.lastDailyDate : null,
-        dailyCompleted: clean,
-        endlessStreak: safeNum(p.endlessStreak, 0),
-        endlessBestStreak: safeNum(p.endlessBestStreak, 0),
-        endlessPts: safeNum(p.endlessPts, 0),
+        d21Streak: safeNum(p.d21Streak, 0),
+        d21LastDate: typeof p.d21LastDate === "string" ? p.d21LastDate : null,
+        d21Results: results, d21Progress: progress,
+        bjStreak: safeNum(p.bjStreak, 0),
+        bjBestStreak: safeNum(p.bjBestStreak, 0),
+        bjPts: safeNum(p.bjPts, 0),
         hardMode: !!p.hardMode,
         soundOn: p.soundOn !== false,
         seenHelp: !!p.seenHelp
       };
     } catch (_) { return def; }
   }
-  function cleanHand(h) {
-    h = h || {};
-    return {
-      catId: String(h.catId || ""),
-      shortName: String(h.shortName || ""),
-      playerTotal: safeNum(h.playerTotal, 0),
-      defTotal: safeNum(h.defTotal, 0),
-      cardsCount: safeNum(h.cardsCount, 2),
-      doubled: !!h.doubled,
-      hard: !!h.hard,
-      natural: !!h.natural,
-      outcome: String(h.outcome || "loss"),
-      pts: safeNum(h.pts, 0)
-    };
-  }
   function saveState(st) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {} }
 
   const persisted = loadState();
   let hardMode = !!persisted.hardMode;
   let soundOn = persisted.soundOn !== false;
-  function defStand() { return hardMode ? 18 : 17; }
+  function defStand() { return hardMode ? 18 : 17; } // Defense stands on 17 (18 in Hard Mode)
   function hardBonus() { return hardMode ? 25 : 0; }
 
   // ---------- Sound ----------
@@ -210,11 +220,20 @@
   // ---------- DOM ----------
   const $ = function (id) { return document.getElementById(id); };
   const el = {
-    btnDaily: $("btn-mode-daily"), btnEndless: $("btn-mode-endless"), btnHard: $("btn-hard"),
+    btnTabDaily: $("btn-tab-daily"), btnTabBj: $("btn-tab-bj"), btnHard: $("btn-hard"),
+    dailyView: $("daily-view"), gameMain: $("game-main"),
+    d21Date: $("d21-date"), d21Streak: $("d21-streak"), d21Grid: $("d21-grid"), d21Helper: $("d21-helper"),
+    d21Fill: $("d21-fill"), d21Result: $("d21-result"), d21Stamp: $("d21-stamp"), d21ComboNote: $("d21-combo-note"),
+    btnD21Share: $("btn-d21-share"), d21StreakLine: $("d21-streak-line"), d21Timer: $("d21-timer"), btnD21Bj: $("btn-d21-bj"),
+    d21Intro: $("d21-intro"),
     btnSound: $("btn-sound"), btnHelp: $("btn-help"), helpModal: $("help-modal"),
+    btnShop: $("btn-shop"), shopBank: $("shop-bank"), rankPill: $("rank-pill"), shopModal: $("shop-modal"),
+    btnCloseShop: $("btn-close-shop"), shopBalance: $("shop-balance"), shopTabThemes: $("shop-tab-themes"),
+    shopTabBadges: $("shop-tab-badges"), shopThemes: $("shop-themes"), shopBadges: $("shop-badges"),
+    shopCoreGrid: $("shop-core-grid"), shopTeamGrid: $("shop-team-grid"), shopBadgeGrid: $("shop-badge-grid"), shopMsg: $("shop-msg"),
     btnCloseHelp: $("btn-close-help"), btnStartPlaying: $("btn-start-playing"),
     helpStand: $("help-stand"), scBjPts: $("sc-bj-pts"), scWinPts: $("sc-win-pts"),
-    catFilterBar: $("cat-filter-bar"), capStrip: $("cap-strip"), catPill: $("cat-pill"),
+    capStrip: $("cap-strip"), catPill: $("cat-pill"),
     handBadge: $("hand-badge"), streakChip: $("streak-chip"), feltTable: $("felt-table"),
     datasetNotice: $("dataset-notice"), defRuleLabel: $("def-rule-label"), defScorePill: $("def-score-pill"),
     defCards: $("def-cards"), line21Cat: $("line21-cat"), line21Helper: $("line21-helper"),
@@ -224,16 +243,13 @@
     scoutTray: $("scout-tray"), scoutTitle: $("scout-title"), btnCancelScout: $("btn-cancel-scout"),
     scoutCards: $("scout-cards"), actionRail: $("action-rail"), btnHit: $("btn-hit"),
     btnStand: $("btn-stand"), btnDouble: $("btn-double"), nextBar: $("next-bar"),
-    btnNextHand: $("btn-next-hand"), summaryCard: $("summary-card"), summaryKicker: $("summary-kicker"),
-    summaryScore: $("summary-score"), summarySub: $("summary-sub"), summaryHands: $("summary-hands"),
-    btnShare: $("btn-share"), btnPlayEndless: $("btn-play-endless"), nextDailyTimer: $("next-daily-timer"),
+    btnNextHand: $("btn-next-hand"),
     footerCount: $("footer-count")
   };
 
   let session = null;
   let soundUnlocked = false;
   let timerInterval = null;
-  let endlessCatFilter = "all";
 
   // ---------- Card display helpers ----------
   function cardCornerLeft(c) { return c.team || ""; }
@@ -293,10 +309,10 @@
     const sw = document.createElement("div");
     sw.className = "card-stat-wrap";
     const sv = document.createElement("span"); sv.className = "card-stat"; sv.textContent = String(card.val);
-    const su = document.createElement("span"); su.className = "card-unit mono"; su.textContent = unit;
+    const su = document.createElement("span"); su.className = "card-unit mono"; su.textContent = card.unit || unit;
     sw.appendChild(sv); sw.appendChild(su);
 
-    front.appendChild(bar); front.appendChild(corner); front.appendChild(titleWrap); front.appendChild(sw);
+    front.appendChild(bar); front.appendChild(corner); front.appendChild(makeStatBadge(card)); front.appendChild(titleWrap); front.appendChild(sw);
 
     const back = document.createElement("div");
     back.className = "card-face card-back";
@@ -308,6 +324,16 @@
     return wrap;
   }
 
+  function makeStatBadge(card) {
+    const b = document.createElement("div");
+    b.className = "stat-badge mono stat-" + card.catId;
+    const full = document.createElement("span"); full.className = "sb-full"; full.textContent = card.badge;
+    const sh = document.createElement("span"); sh.className = "sb-short"; sh.textContent = card.badgeShort;
+    b.appendChild(full); b.appendChild(sh);
+    b.setAttribute("aria-label", card.badge);
+    return b;
+  }
+
   function applyRowCompaction(container, count) {
     container.classList.remove("compact-3", "compact-4", "compact-5");
     if (count === 3) container.classList.add("compact-3");
@@ -317,39 +343,38 @@
 
   function sumCards(cards) { return cards.reduce(function (s, c) { return s + c.val; }, 0); }
 
-  // ---------- Dealing ----------
-  // Opening 2-card deal: never busts; ~90% sums 10-19, ~10% sums 20-21.
-  function dealOpening(pool, rng) {
-    const windowPairs = [], highPairs = [], anyPairs = [];
-    for (let i = 0; i < pool.length; i++) {
-      for (let j = i + 1; j < pool.length; j++) {
-        const s = pool[i].val + pool[j].val;
-        if (s > TARGET) continue;
-        const pair = [pool[i], pool[j]];
-        anyPairs.push(pair);
-        if (s >= 10 && s <= 19) windowPairs.push(pair);
-        else if (s >= 20) highPairs.push(pair);
+  // ---------- Dealing (v5: unified mixed shoe, fair Fisher-Yates, straight off the top) ----------
+  // Shoe object: { cards: [...shuffled], pos: next index }. Endless Blackjack: fresh Math.random() shoe,
+  // reshuffled between hands when low.
+  function buildShoe(rng) {
+    return { cards: shuffle(SHOE_CARDS, rng || Math.random), pos: 0 };
+  }
+  function drawTop(shoe) { return shoe.cards[shoe.pos++]; }
+  function shoeRemaining(shoe) { return shoe.cards.length - shoe.pos; }
+
+  // Deal one side's opening 2 cards off the top. Sole guard: an 11 + 11 opening pair (the only
+  // possible 2-card bust) swaps its 2nd card with the next non-11 card further down the shoe.
+  function dealOpeningPair(shoe) {
+    const a = drawTop(shoe), b = drawTop(shoe);
+    if (a.val + b.val > TARGET) {
+      for (let k = shoe.pos; k < shoe.cards.length; k++) {
+        if (shoe.cards[k].val !== SHOE_MAX) {
+          const t = shoe.cards[k]; shoe.cards[k] = shoe.cards[shoe.pos - 1]; shoe.cards[shoe.pos - 1] = t;
+          return [a, t];
+        }
       }
     }
-    const wantHigh = rng() < 0.10;
-    let pick = null;
-    if (wantHigh && highPairs.length) pick = highPairs[Math.floor(rng() * highPairs.length)];
-    else if (windowPairs.length) pick = windowPairs[Math.floor(rng() * windowPairs.length)];
-    else if (highPairs.length) pick = highPairs[Math.floor(rng() * highPairs.length)];
-    else if (anyPairs.length) pick = anyPairs[Math.floor(rng() * anyPairs.length)];
-    return pick ? shuffle(pick, rng) : null;
+    return [a, b];
   }
 
-  function removeFromPool(pool, cards) {
-    const keys = {};
-    cards.forEach(function (c) { keys[c.key] = true; });
-    return pool.filter(function (c) { return !keys[c.key]; });
+  // Pure hand dealer shared by the UI and the Monte Carlo harness.
+  function dealHandFromShoe(shoe) {
+    const pCards = dealOpeningPair(shoe);
+    const dCards = dealOpeningPair(shoe);
+    return { playerCards: pCards, defCards: dCards };
   }
 
-  function getDailyCategories(dateKey) {
-    const rng = mulberry32(hashString("fag-v4-daily-" + dateKey));
-    return shuffle(CATEGORIES, rng).slice(0, Math.min(DAILY_HANDS, CATEGORIES.length));
-  }
+  // ---------- Settings UI ----------
 
   // ---------- Settings UI ----------
   function syncSettingsUI() {
@@ -360,6 +385,7 @@
     el.btnHard.setAttribute("aria-pressed", String(hardMode));
     const st = defStand();
     el.defRuleLabel.textContent = "STANDS ON " + st;
+    el.btnHard.title = "Hard Mode: Defense stands on 18, +25 bonus";
     el.arcText.textContent = "DEFENSE STANDS ON " + st + " · HIT OR STAND · 22+ = BUST";
     el.line21StandTick.style.left = ((st / TARGET) * 100).toFixed(2) + "%";
     el.helpStand.textContent = String(st);
@@ -368,79 +394,52 @@
   }
 
   function updateStreakChip() {
-    if (session && session.mode === "endless") {
-      el.streakChip.textContent = "🔥 " + safeNum(persisted.endlessStreak, 0) + " · " + fmtNum(persisted.endlessPts) + "p";
-    } else {
-      el.streakChip.textContent = "🔥 " + safeNum(persisted.dailyStreak, 0);
-    }
+    el.streakChip.textContent = "🔥 " + safeNum(persisted.bjStreak, 0) + " · " + fmtNum(persisted.bjPts) + "p";
+    el.streakChip.title = "Blackjack streak · points (best streak " + safeNum(persisted.bjBestStreak, 0) + ")";
   }
 
   function showDatasetNotice() {
     el.datasetNotice.classList.remove("hidden");
     el.actionRail.classList.add("hidden");
     el.nextBar.classList.add("hidden");
-    el.summaryCard.classList.add("hidden");
   }
 
-  // ---------- Modes ----------
-  function startMode(mode) {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-    el.btnDaily.classList.toggle("active", mode === "daily");
-    el.btnDaily.setAttribute("aria-selected", String(mode === "daily"));
-    el.btnEndless.classList.toggle("active", mode === "endless");
-    el.btnEndless.setAttribute("aria-selected", String(mode === "endless"));
-    el.catFilterBar.classList.toggle("hidden", mode !== "endless");
+  // ---------- Tabs ----------
+  let currentTab = "daily";
+  function showTab(tab) {
+    currentTab = tab === "bj" ? "bj" : "daily";
+    const bj = currentTab === "bj";
+    el.btnTabDaily.classList.toggle("active", !bj);
+    el.btnTabDaily.setAttribute("aria-selected", String(!bj));
+    el.btnTabBj.classList.toggle("active", bj);
+    el.btnTabBj.setAttribute("aria-selected", String(bj));
+    el.dailyView.classList.toggle("hidden", bj);
+    el.gameMain.classList.toggle("hidden", !bj);
+    el.btnHard.classList.toggle("hidden", !bj);
+    if (bj && !session) startBlackjack();
+    if (!bj) renderDaily();
+  }
 
-    if (!DATASET_READY) { session = { mode: mode, handsCompleted: [], finished: true }; showDatasetNotice(); return; }
-
-    const todayKey = getTodayKey();
-    if (mode === "daily") {
-      const saved = persisted.dailyCompleted[todayKey];
-      if (saved && saved.hands && saved.hands.length === DAILY_HANDS) {
-        session = { mode: "daily", dateKey: todayKey, handsCompleted: saved.hands, finished: true };
-        renderSummary();
-        updateStreakChip();
-        return;
-      }
-      session = { mode: "daily", dateKey: todayKey, categories: getDailyCategories(todayKey), handIdx: 0, handsCompleted: [], finished: false };
-    } else {
-      session = { mode: "endless", rng: mulberry32((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0), lastCatId: null, handIdx: 0, handsCompleted: [], finished: false };
-    }
+  // ---------- Blackjack (Endless) ----------
+  function startBlackjack() {
+    if (!DATASET_READY) { session = { mode: "endless", handsCompleted: [], finished: true }; showDatasetNotice(); return; }
+    session = { mode: "endless", handIdx: 0, handsCompleted: [], finished: false, shoe: buildShoe(Math.random) };
     initHand();
     updateStreakChip();
   }
 
-  function pickEndlessCategory() {
-    if (endlessCatFilter !== "all") {
-      const exact = CATEGORIES.find(function (c) { return c.id === endlessCatFilter; });
-      if (exact) return exact;
-    }
-    const pool = CATEGORIES.filter(function (c) { return c.id !== session.lastCatId; });
-    const chosen = (pool.length ? pool : CATEGORIES)[Math.floor(session.rng() * (pool.length ? pool.length : CATEGORIES.length))];
-    session.lastCatId = chosen.id;
-    return chosen;
-  }
-
   function initHand() {
-    const cat = session.mode === "daily" ? session.categories[session.handIdx % session.categories.length] : pickEndlessCategory();
-    const rng = session.mode === "daily"
-      ? mulberry32(hashString("fag-v4-hand-" + session.dateKey + "-" + session.handIdx + "-" + cat.id))
-      : session.rng;
-
-    let pool = shuffle(cat.entries, rng);
-    const pCards = dealOpening(pool, rng);
-    pool = removeFromPool(pool, pCards);
-    const dCards = dealOpening(pool, rng);
-    pool = removeFromPool(pool, dCards);
+    if (session.mode === "endless" && shoeRemaining(session.shoe) < RESHUFFLE_AT) session.shoe = buildShoe(Math.random);
+    const dealt = dealHandFromShoe(session.shoe);
+    const pCards = dealt.playerCards, dCards = dealt.defCards;
 
     session.hand = {
-      cat: cat, rng: rng, pool: pool,
+      shoe: session.shoe,
       playerCards: pCards, defCards: dCards,
       holeHidden: true, doubled: false, natural: false,
       phase: "player", scoutMode: "hit", scoutOptions: [], result: null
     };
 
-    el.summaryCard.classList.add("hidden");
     el.capStrip.classList.remove("hidden");
     el.feltTable.classList.remove("hidden", "shake", "glow-bj", "glow-win");
     el.datasetNotice.classList.add("hidden");
@@ -450,13 +449,13 @@
     el.actionRail.classList.remove("hidden");
 
     el.defCards.innerHTML = "";
-    el.defCards.appendChild(buildCardNode(dCards[0], false, true, cat.unit));
-    el.defCards.appendChild(buildCardNode(dCards[1], true, true, cat.unit));
+    el.defCards.appendChild(buildCardNode(dCards[0], false, true));
+    el.defCards.appendChild(buildCardNode(dCards[1], true, true));
     applyRowCompaction(el.defCards, 2);
 
     el.playerCards.innerHTML = "";
-    el.playerCards.appendChild(buildCardNode(pCards[0], false, true, cat.unit));
-    el.playerCards.appendChild(buildCardNode(pCards[1], false, true, cat.unit));
+    el.playerCards.appendChild(buildCardNode(pCards[0], false, true));
+    el.playerCards.appendChild(buildCardNode(pCards[1], false, true));
     applyRowCompaction(el.playerCards, 2);
     if (soundUnlocked) Sound.play("deal");
 
@@ -485,14 +484,11 @@
 
   function renderMetersAndControls() {
     const h = session.hand;
-    const cat = h.cat;
     const pTot = sumCards(h.playerCards);
     const dVis = h.holeHidden ? h.defCards[0].val : sumCards(h.defCards);
 
-    el.catPill.textContent = cat.name.toUpperCase();
-    el.handBadge.textContent = session.mode === "daily"
-      ? "HAND " + (session.handIdx + 1) + "/" + DAILY_HANDS
-      : "HAND #" + (session.handIdx + 1);
+    el.catPill.textContent = "MIXED DECK · ALL 5 STATS";
+    el.handBadge.textContent = "HAND #" + (session.handIdx + 1);
     el.doubleTag.classList.toggle("hidden", !h.doubled);
 
     el.defScorePill.className = "score-pill mono";
@@ -516,7 +512,7 @@
       if (pTot >= 17) el.playerScorePill.classList.add("state-good");
     }
 
-    el.line21Cat.textContent = cat.name.toUpperCase();
+    el.line21Cat.textContent = "ALL 5 STATS · TARGET 21";
     el.line21Helper.textContent = pTot > TARGET ? pTot + " · BUST" : pTot + " / 21 · TARGET: 21";
     el.line21Fill.className = "line21-fill";
     if (pTot > TARGET) el.line21Fill.classList.add("fill-bust");
@@ -524,25 +520,22 @@
     el.line21Fill.style.width = Math.min(100, (pTot / TARGET) * 100).toFixed(2) + "%";
 
     const canAct = h.phase === "player";
-    const canDraw = h.pool.length >= 1;
+    const canDraw = shoeRemaining(h.shoe) >= 2;
     el.btnHit.disabled = !canAct || !canDraw || pTot >= TARGET;
     el.btnStand.disabled = !canAct;
     el.btnDouble.disabled = !canAct || !canDraw || h.playerCards.length !== 2 || pTot >= TARGET;
   }
 
-  // Scout options: 2 distinct pool cards not already on the table.
+  // Scout options: the next 2 cards off the top of the shoe (returned to the top, in order, on cancel).
   function drawScoutOptions(h) {
     const opts = [];
-    while (opts.length < 2 && h.pool.length > 0) {
-      const idx = Math.floor(h.rng() * h.pool.length);
-      opts.push(h.pool.splice(idx, 1)[0]);
-    }
+    while (opts.length < 2 && shoeRemaining(h.shoe) > 0) opts.push(drawTop(h.shoe));
     return opts;
   }
 
   function openScoutPicker(mode) {
     const h = session && session.hand;
-    if (!h || h.phase !== "player" || h.pool.length < 1) return;
+    if (!h || h.phase !== "player" || shoeRemaining(h.shoe) < 1) return;
     Sound.unlock();
     h.phase = "scout";
     h.scoutMode = mode;
@@ -564,7 +557,7 @@
       meta.appendChild(ml); meta.appendChild(mr);
       const nm = document.createElement("div"); nm.className = "scout-name"; nm.textContent = card.name;
       const rev = document.createElement("div"); rev.className = "scout-reveal mono"; rev.textContent = "???";
-      btn.appendChild(bar); btn.appendChild(meta); btn.appendChild(nm); btn.appendChild(rev);
+      btn.appendChild(bar); btn.appendChild(meta); btn.appendChild(makeStatBadge(card)); btn.appendChild(nm); btn.appendChild(rev);
       btn.addEventListener("click", function () { onPickScoutCard(idx); });
       el.scoutCards.appendChild(btn);
     });
@@ -576,7 +569,7 @@
   function cancelScoutPicker() {
     const h = session.hand;
     if (h.phase !== "scout") return;
-    h.pool = h.pool.concat(h.scoutOptions);
+    h.shoe.pos -= h.scoutOptions.length;
     h.scoutOptions = [];
     h.phase = "player";
     el.scoutTray.classList.add("hidden");
@@ -593,18 +586,20 @@
     btns.forEach(function (b, idx) {
       b.disabled = true;
       const card = h.scoutOptions[idx];
-      b.querySelector(".scout-reveal").textContent = card.val + " " + h.cat.unit;
+      b.querySelector(".scout-reveal").textContent = card.val + " " + card.unit;
       b.classList.add(idx === chosenIdx ? "picked" : "dodged");
     });
 
     const chosen = h.scoutOptions[chosenIdx];
-    // Unchosen card returns to the pool (it was never on the table)
-    h.scoutOptions.forEach(function (c, idx) { if (idx !== chosenIdx) h.pool.push(c); });
+    // Unchosen card goes back on top of the shoe (it was never on the table)
+    const unchosen = h.scoutOptions.filter(function (c, idx) { return idx !== chosenIdx; });
+    h.shoe.pos -= unchosen.length;
+    unchosen.forEach(function (c, i) { h.shoe.cards[h.shoe.pos + i] = c; });
     h.scoutOptions = [];
 
     if (h.scoutMode === "double") h.doubled = true;
     h.playerCards.push(chosen);
-    el.playerCards.appendChild(buildCardNode(chosen, false, true, h.cat.unit));
+    el.playerCards.appendChild(buildCardNode(chosen, false, true));
     applyRowCompaction(el.playerCards, h.playerCards.length);
     Sound.play("deal");
     renderMetersAndControls();
@@ -651,12 +646,11 @@
     renderMetersAndControls();
 
     const standLine = defStand();
-    while (sumCards(h.defCards) < standLine && h.pool.length > 0) {
+    while (sumCards(h.defCards) < standLine && shoeRemaining(h.shoe) > 0) {
       await sleep(400);
-      const idx = Math.floor(h.rng() * h.pool.length);
-      const next = h.pool.splice(idx, 1)[0];
+      const next = drawTop(h.shoe);
       h.defCards.push(next);
-      el.defCards.appendChild(buildCardNode(next, false, true, h.cat.unit));
+      el.defCards.appendChild(buildCardNode(next, false, true));
       applyRowCompaction(el.defCards, h.defCards.length);
       Sound.play("deal");
       renderMetersAndControls();
@@ -668,7 +662,6 @@
 
   function resolveHand() {
     const h = session.hand;
-    const cat = h.cat;
     const pTot = sumCards(h.playerCards);
     const dTot = sumCards(h.defCards);
     const pBJ = pTot === TARGET;
@@ -702,7 +695,6 @@
 
     h.phase = "ended";
     h.result = {
-      catId: cat.id, shortName: cat.shortName,
       playerTotal: pTot, defTotal: dTot,
       cardsCount: h.playerCards.length, doubled: h.doubled, hard: hardMode, natural: h.natural,
       outcome: outcome, pts: pts
@@ -713,9 +705,7 @@
     el.outcomeStamp.classList.remove("hidden");
     el.actionRail.classList.add("hidden");
     el.nextBar.classList.remove("hidden");
-    el.btnNextHand.textContent = session.mode === "daily"
-      ? (session.handIdx < DAILY_HANDS - 1 ? "NEXT HAND →" : "VIEW FINAL SCOREBOARD →")
-      : "DEAL NEXT HAND →";
+    el.btnNextHand.textContent = "DEAL NEXT HAND →";
 
     recordHandFinished(h.result);
     renderMetersAndControls();
@@ -723,149 +713,39 @@
 
   function recordHandFinished(res) {
     session.handsCompleted.push(res);
-    if (session.mode === "daily") {
-      if (session.handsCompleted.length === DAILY_HANDS) {
-        const today = session.dateKey;
-        const p = today.split("-");
-        const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - 1);
-        const yest = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
-        if (persisted.lastDailyDate === yest) persisted.dailyStreak = safeNum(persisted.dailyStreak, 0) + 1;
-        else if (persisted.lastDailyDate !== today) persisted.dailyStreak = 1;
-        persisted.lastDailyDate = today;
-        persisted.dailyCompleted[today] = { hands: session.handsCompleted };
-        saveState(persisted);
-      }
-    } else {
-      const won = res.outcome === "win" || res.outcome === "blackjack";
-      if (won) {
-        persisted.endlessStreak = safeNum(persisted.endlessStreak, 0) + 1;
-        if (persisted.endlessStreak > safeNum(persisted.endlessBestStreak, 0)) persisted.endlessBestStreak = persisted.endlessStreak;
-      } else if (res.outcome !== "push") {
-        persisted.endlessStreak = 0;
-      }
-      persisted.endlessPts = safeNum(persisted.endlessPts, 0) + safeNum(res.pts, 0);
-      saveState(persisted);
+    const won = res.outcome === "win" || res.outcome === "blackjack";
+    if (won) {
+      persisted.bjStreak = safeNum(persisted.bjStreak, 0) + 1;
+      if (persisted.bjStreak > safeNum(persisted.bjBestStreak, 0)) persisted.bjBestStreak = persisted.bjStreak;
+    } else if (res.outcome !== "push") {
+      persisted.bjStreak = 0;
     }
+    persisted.bjPts = safeNum(persisted.bjPts, 0) + safeNum(res.pts, 0);
+    saveState(persisted);
+    awardPoints(res.pts);
     updateStreakChip();
   }
 
   function onNextHand() {
     if (!session || !session.hand || session.hand.phase !== "ended") return;
-    if (session.mode === "daily") {
-      if (session.handIdx < DAILY_HANDS - 1) { session.handIdx += 1; initHand(); }
-      else { session.finished = true; renderSummary(); }
-    } else {
-      session.handIdx += 1;
-      initHand();
-    }
+    session.handIdx += 1;
+    initHand();
   }
 
   // ---------- Share ----------
-  function outcomeTag(o) {
-    if (o === "blackjack") return "⭐ BJ";
-    if (o === "win") return "✅";
-    if (o === "push") return "🤝";
-    if (o === "bust") return "💥";
-    return "❌";
-  }
-  function handCardsEmoji(h) {
-    const n = Math.max(2, safeNum(h.cardsCount, 2));
-    if (h.doubled) return "🃏".repeat(Math.max(2, n - 1)) + "⚡";
-    return "🃏".repeat(n);
-  }
-  function isWin(h) { return h.outcome === "win" || h.outcome === "blackjack"; }
-
-  function buildShareText() {
-    const hands = session.handsCompleted || [];
-    const wins = hands.filter(isWin).length;
-    const pts = hands.reduce(function (s, x) { return s + safeNum(x.pts, 0); }, 0);
-    const anyHard = hands.some(function (x) { return x.hard; });
-    const daily = session.mode === "daily";
-    const streak = daily ? safeNum(persisted.dailyStreak, 1) : safeNum(persisted.endlessBestStreak, 0);
-
-    const lines = [
-      "🃏 4TH & 21 · " + formatShortDate(session.dateKey || getTodayKey()) + (daily ? "" : " · Endless"),
-      "🏆 " + wins + "/" + hands.length + " Hands · +" + fmtNum(pts) + " pts · 🔥 " + (daily ? "Streak " : "Best ") + streak + (anyHard ? " · ⚡ HARD" : ""),
-      ""
-    ];
-    hands.forEach(function (h, i) {
-      const cat = String(h.shortName || "").padEnd(9, " ");
-      let score;
-      if (h.outcome === "bust") score = h.playerTotal + " BUST 💥";
-      else score = h.playerTotal + " vs DEF " + (h.defTotal > TARGET ? h.defTotal + " BUST" : h.defTotal) + " " + outcomeTag(h.outcome);
-      lines.push("H" + (i + 1) + " " + cat + " " + handCardsEmoji(h) + " " + score + (h.doubled ? " (2×)" : ""));
-    });
-    lines.push("", "Play: " + LIVE_URL);
-    return lines.join("\n");
-  }
-
-  function renderSummary() {
-    el.capStrip.classList.add("hidden");
-    el.feltTable.classList.add("hidden");
-    el.actionRail.classList.add("hidden");
-    el.nextBar.classList.add("hidden");
-    el.summaryCard.classList.remove("hidden");
-    el.btnShare.textContent = "SHARE SCORE FOR X";
-    el.btnShare.classList.remove("copied");
-
-    const hands = session.handsCompleted || [];
-    const wins = hands.filter(isWin).length;
-    const pts = hands.reduce(function (s, x) { return s + safeNum(x.pts, 0); }, 0);
-    const anyHard = hands.some(function (x) { return x.hard; });
-
-    el.summaryKicker.textContent = "DAILY 3-HAND FINAL · " + formatShortDate(session.dateKey).toUpperCase() + (anyHard ? " · ⚡ HARD" : "");
-    el.summaryScore.textContent = wins + "/" + DAILY_HANDS + " HANDS · +" + fmtNum(pts) + " PTS";
-    el.summarySub.textContent = "🔥 Daily Streak: " + safeNum(persisted.dailyStreak, 1);
-
-    el.summaryHands.innerHTML = "";
-    hands.forEach(function (h, i) {
-      const row = document.createElement("div"); row.className = "sum-row";
-      const left = document.createElement("div"); left.className = "sum-left";
-      const c = document.createElement("span"); c.className = "sum-cat";
-      c.textContent = "H" + (i + 1) + " · " + h.shortName + (h.doubled ? " (2×)" : "");
-      const cards = document.createElement("span"); cards.className = "sum-cards mono";
-      cards.textContent = handCardsEmoji(h) + " " + h.playerTotal + " vs DEF " + h.defTotal;
-      left.appendChild(c); left.appendChild(cards);
-      const right = document.createElement("div"); right.className = "sum-right mono";
-      const r = document.createElement("div"); r.className = "sum-res";
-      r.textContent = (h.outcome === "bust" ? "BUST" : String(h.playerTotal)) + " " + outcomeTag(h.outcome);
-      const p = document.createElement("div"); p.className = "sum-pts"; p.textContent = "+" + safeNum(h.pts, 0) + " pts";
-      right.appendChild(r); right.appendChild(p);
-      row.appendChild(left); row.appendChild(right);
-      el.summaryHands.appendChild(row);
-    });
-
-    el.nextDailyTimer.classList.remove("hidden");
-    updateCountdown();
-    timerInterval = setInterval(updateCountdown, 1000);
-  }
-
-  function updateCountdown() {
-    const now = new Date();
-    const tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const diff = Math.max(0, Math.floor((tmr - now) / 1000));
-    el.nextDailyTimer.textContent = "NEXT DAILY IN " + String(Math.floor(diff / 3600)).padStart(2, "0") + ":" +
-      String(Math.floor((diff % 3600) / 60)).padStart(2, "0") + ":" + String(diff % 60).padStart(2, "0");
-  }
-
-  async function copyShare() {
-    const text = buildShareText();
+  async function copyText(text) {
     window.__LAST_SHARE_TEXT__ = text;
-    let ok = false;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {}
+      try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
     }
-    if (!ok) {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.setAttribute("readonly", "");
-      ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { ok = document.execCommand("copy"); } catch (_) {}
-      document.body.removeChild(ta);
-    }
-    el.btnShare.textContent = ok ? "✓ COPIED — PASTE ON X" : "COPIED!";
-    el.btnShare.classList.add("copied");
-    setTimeout(function () { el.btnShare.textContent = "SHARE SCORE FOR X"; el.btnShare.classList.remove("copied"); }, 2000);
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
   }
 
   function openHelp() { el.helpModal.classList.remove("hidden"); }
@@ -874,17 +754,423 @@
     if (!persisted.seenHelp) { persisted.seenHelp = true; saveState(persisted); }
   }
 
+
+  // ---------- DAILY 21 (8-card start/bench puzzle) ----------
+  // Deterministic per local date: shuffle the verified 2–11 mixed deck with a date seed and take 8
+  // distinct cards; if no 3-card combo sums to exactly 21, keep drawing the next seeded candidate.
+  function perfectCombos(cards) {
+    const out = [];
+    for (let i = 0; i < cards.length; i++)
+      for (let j = i + 1; j < cards.length; j++)
+        for (let k = j + 1; k < cards.length; k++)
+          if (cards[i].val + cards[j].val + cards[k].val === TARGET) out.push([i, j, k]);
+    return out;
+  }
+  function dailyPuzzle(dateKey) {
+    const rng = mulberry32(hashString("f421-v6-daily21-" + dateKey));
+    for (let attempt = 0; attempt < 2000; attempt++) {
+      const cards = shuffle(SHOE_CARDS, rng).slice(0, DAILY_CARDS);
+      const combos = perfectCombos(cards);
+      if (combos.length >= 1) return { dateKey: dateKey, cards: cards, combos: combos, attempt: attempt };
+    }
+    return null;
+  }
+
+  let d21 = null; // { dateKey, puzzle, picks: [idx...], done }
+  let d21Timer = null;
+
+  function d21Total(picks, cards) { return picks.reduce(function (s, i) { return s + cards[i].val; }, 0); }
+  function d21Evaluate(picks, cards) {
+    const total = d21Total(picks, cards);
+    const bust = total > TARGET;
+    const finished = bust || picks.length >= DAILY_PICKS;
+    return { total: total, bust: bust, finished: finished, perfect: finished && !bust && total === TARGET };
+  }
+
+  function prevDateKey(dateKey) {
+    const p = String(dateKey).split("-");
+    const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) - 1);
+    return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+  }
+
+  function loadDaily() {
+    const today = getTodayKey();
+    if (d21 && d21.dateKey === today) return;
+    const puzzle = dailyPuzzle(today);
+    const saved = persisted.d21Results[today];
+    let picks = [];
+    if (saved) picks = saved.picks.slice();
+    else if (persisted.d21Progress[today]) picks = persisted.d21Progress[today].slice();
+    d21 = { dateKey: today, puzzle: puzzle, picks: picks, done: false };
+    // replay validity: trim picks to the point the round would have ended
+    const ok = [];
+    for (let i = 0; i < picks.length; i++) {
+      ok.push(picks[i]);
+      if (d21Evaluate(ok, puzzle.cards).finished) break;
+    }
+    d21.picks = ok;
+    d21.done = d21Evaluate(ok, puzzle.cards).finished;
+  }
+
+  function d21Year(card) {
+    if (!card.year) return "";
+    if (/^\d{4}$/.test(card.year)) return "'" + card.year.slice(-2);
+    return card.year.replace("-", "–");
+  }
+
+  function buildDailyCard(card, idx) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "d21-card";
+    btn.dataset.idx = String(idx);
+    const inner = document.createElement("div"); inner.className = "d21-inner";
+    const front = document.createElement("div"); front.className = "d21-face d21-front";
+    const bar = document.createElement("div"); bar.className = "card-team-bar";
+    bar.style.background = TEAM_COLORS[card.team] || "#4B92DB";
+    const corner = document.createElement("div"); corner.className = "card-corner mono";
+    const l = document.createElement("span"); l.className = "card-team-abbr"; l.textContent = card.team || "";
+    const r = document.createElement("span"); r.textContent = d21Year(card);
+    corner.appendChild(l); corner.appendChild(r);
+    const nm = document.createElement("div"); nm.className = "d21-name"; nm.textContent = card.name;
+    const sub = document.createElement("div"); sub.className = "card-sub mono";
+    sub.textContent = card.isTeam ? "TEAM" : (card.pos || "");
+    const val = document.createElement("div"); val.className = "d21-val mono"; val.textContent = "???";
+    front.appendChild(bar); front.appendChild(corner); front.appendChild(makeStatBadge(card));
+    front.appendChild(nm); if (sub.textContent) front.appendChild(sub); front.appendChild(val);
+
+    const back = document.createElement("div"); back.className = "d21-face d21-back";
+    const tag = document.createElement("div"); tag.className = "d21-tag mono";
+    back.appendChild(bar.cloneNode(true)); back.appendChild(corner.cloneNode(true)); back.appendChild(makeStatBadge(card));
+    const nm2 = document.createElement("div"); nm2.className = "d21-name"; nm2.textContent = card.name;
+    back.appendChild(nm2);
+    const sw = document.createElement("div"); sw.className = "card-stat-wrap";
+    const sv = document.createElement("span"); sv.className = "card-stat"; sv.textContent = String(card.val);
+    const su = document.createElement("span"); su.className = "card-unit mono"; su.textContent = card.unit;
+    sw.appendChild(sv); sw.appendChild(su);
+    back.appendChild(sw); back.appendChild(tag);
+
+    inner.appendChild(front); inner.appendChild(back);
+    btn.appendChild(inner);
+    btn.addEventListener("click", function () { onDailyTap(idx); });
+    return btn;
+  }
+
+  function renderDaily() {
+    if (!DATASET_READY) return;
+    loadDaily();
+    const cards = d21.puzzle.cards;
+    el.d21Date.textContent = "DAILY 21 · " + formatShortDate(d21.dateKey).toUpperCase();
+    el.d21Streak.textContent = "🔥 " + safeNum(persisted.d21Streak, 0);
+    if (el.d21Grid.children.length !== DAILY_CARDS || el.d21Grid.dataset.date !== d21.dateKey) {
+      el.d21Grid.innerHTML = "";
+      cards.forEach(function (c, i) { el.d21Grid.appendChild(buildDailyCard(c, i)); });
+      el.d21Grid.dataset.date = d21.dateKey;
+    }
+    const ev = d21Evaluate(d21.picks, cards);
+    const combo = d21.puzzle.combos[0];
+    [...el.d21Grid.children].forEach(function (btn, i) {
+      const picked = d21.picks.indexOf(i) >= 0;
+      const revealed = picked || d21.done;
+      btn.classList.toggle("revealed", revealed);
+      btn.classList.toggle("starter", picked);
+      btn.classList.toggle("benched", d21.done && !picked);
+      btn.classList.toggle("bust-pick", picked && ev.bust);
+      const inCombo = d21.done && combo.indexOf(i) >= 0;
+      btn.classList.toggle("combo", inCombo);
+      btn.disabled = d21.done || picked;
+      const tag = btn.querySelector(".d21-tag");
+      const order = d21.picks.indexOf(i);
+      tag.textContent = inCombo ? "★ 21 COMBO" : picked ? (ev.bust && order === d21.picks.length - 1 ? "BUST" : "STARTER " + (order + 1)) : (d21.done ? "BENCH" : "");
+      tag.className = "d21-tag mono" + (inCombo ? " tag-combo" : picked ? " tag-starter" : " tag-bench");
+      btn.setAttribute("aria-label", (revealed ? card_label(cards[i]) : cards[i].name + ", hidden value") + (picked ? ", starter" : ""));
+    });
+
+    // meter
+    const n = d21.picks.length;
+    let helper;
+    if (d21.done) helper = ev.bust ? ev.total + " · BUST" : ev.total + " / 21" + (ev.perfect ? " · PERFECT 21" : " · " + (TARGET - ev.total) + " SHORT");
+    else if (n === 0) helper = "0 / 21 · PICK 3 STARTERS";
+    else if (n === 1) helper = ev.total + " / 21 · PICK 2 MORE";
+    else helper = ev.total + " / 21 · FINAL PICK — NEED " + (TARGET - ev.total) + " FOR 21!";
+    el.d21Helper.textContent = helper;
+    el.d21Fill.className = "line21-fill" + (ev.bust ? " fill-bust" : (d21.done && ev.perfect ? " fill-bj" : ""));
+    el.d21Fill.style.width = Math.min(100, (ev.total / TARGET) * 100).toFixed(2) + "%";
+    el.d21Intro.textContent = d21.done ? "FINAL · 3 STARTERS DRAFTED · BENCH REVEALED" : "DRAFT 3 STARTERS · BENCH THE OTHER 5 · GET AS CLOSE TO 21 AS YOU CAN";
+
+    el.d21Result.classList.toggle("hidden", !d21.done);
+    document.querySelector(".d21-felt").classList.toggle("d21-done", d21.done);
+    if (d21.done) {
+      el.d21Stamp.className = "outcome-stamp " + (ev.bust ? "bust" : ev.perfect ? "blackjack" : "win");
+      el.d21Stamp.textContent = ev.bust ? "💥 " + ev.total + " · BUST" : ev.perfect ? "🎯 21/21 · PERFECT 21!" : "🏈 " + ev.total + "/21 · " + (TARGET - ev.total) + " SHORT";
+      const pickedPerfect = d21.puzzle.combos.some(function (c) { return c.every(function (i) { return d21.picks.indexOf(i) >= 0; }); });
+      const nCombos = d21.puzzle.combos.length;
+      el.d21ComboNote.textContent = (pickedPerfect ? "YOU FOUND A ★ 21 COMBO" : "★ 21 COMBO SHOWS THE PERFECT 21 STARTERS") + (nCombos > 1 ? " · " + nCombos + " PERFECT COMBOS TODAY" : "");
+      el.d21StreakLine.textContent = "🔥 Daily Streak: " + safeNum(persisted.d21Streak, 0);
+      el.btnD21Share.textContent = "SHARE RESULT FOR X";
+      el.btnD21Share.classList.remove("copied");
+      updateD21Countdown();
+      if (!d21Timer) d21Timer = setInterval(updateD21Countdown, 1000);
+    }
+  }
+  function card_label(c) { return c.name + ", " + c.badge + " " + c.val; }
+
+  function updateD21Countdown() {
+    const now = new Date();
+    const tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const diff = Math.max(0, Math.floor((tmr - now) / 1000));
+    el.d21Timer.textContent = "NEXT DAILY IN " + String(Math.floor(diff / 3600)).padStart(2, "0") + ":" +
+      String(Math.floor((diff % 3600) / 60)).padStart(2, "0") + ":" + String(diff % 60).padStart(2, "0");
+  }
+
+  function onDailyTap(idx) {
+    loadDaily();
+    if (d21.done || d21.picks.indexOf(idx) >= 0) return;
+    Sound.unlock();
+    d21.picks.push(idx);
+    Sound.play("deal");
+    const ev = d21Evaluate(d21.picks, d21.puzzle.cards);
+    if (ev.finished) {
+      d21.done = true;
+      const today = d21.dateKey;
+      if (!persisted.d21Results[today]) {
+        if (persisted.d21LastDate === prevDateKey(today)) persisted.d21Streak = safeNum(persisted.d21Streak, 0) + 1;
+        else persisted.d21Streak = 1;
+        persisted.d21LastDate = today;
+        persisted.d21Results[today] = { picks: d21.picks.slice() };
+        d21.earned = d21Points(ev);
+      }
+      delete persisted.d21Progress[today];
+      saveState(persisted);
+      if (d21.earned) { awardPoints(d21.earned); d21.earned = 0; }
+      setTimeout(function () { Sound.play(ev.bust ? "bust" : ev.perfect ? "blackjack" : "win"); }, 350);
+    } else {
+      persisted.d21Progress[d21.dateKey] = d21.picks.slice();
+      saveState(persisted);
+    }
+    renderDaily();
+  }
+
+  function buildDailyShareText() {
+    const cards = d21.puzzle.cards;
+    const ev = d21Evaluate(d21.picks, cards);
+    const rows = [];
+    for (let r = 0; r < 4; r++) {
+      let row = "";
+      for (let c = 0; c < 2; c++) {
+        const i = r * 2 + c;
+        const picked = d21.picks.indexOf(i) >= 0;
+        if (!picked) row += "⬜";
+        else if (ev.bust) row += "🟥";
+        else if (ev.perfect) row += "🟩";
+        else row += "🟨";
+      }
+      rows.push(row);
+    }
+    const score = ev.bust ? "💥 " + ev.total + " BUST" : ev.perfect ? "🎯 21/21 PERFECT 21!" : "🏈 " + ev.total + "/21";
+    return ["🃏 4TH & 21 · Daily · " + formatShortDate(d21.dateKey) + " · 🏅 " + badgeName(shop.badge), ""]
+      .concat(rows, ["", score + " · 🔥 Streak " + safeNum(persisted.d21Streak, 0), "", LIVE_URL]).join("\n");
+  }
+
+  async function shareDaily() {
+    if (!d21 || !d21.done) return;
+    const ok = await copyText(buildDailyShareText());
+    el.btnD21Share.textContent = ok ? "✓ COPIED — PASTE ON X" : "COPY FAILED";
+    el.btnD21Share.classList.add("copied");
+    setTimeout(function () { el.btnD21Share.textContent = "SHARE RESULT FOR X"; el.btnD21Share.classList.remove("copied"); }, 2000);
+  }
+
+
+  // ---------- Shop: shared points bank, themes & card backs, rank badges (cosmetics only) ----------
+  const CORE_THEMES = [
+    { id: "classic", name: "Classic Turf", cost: 0 },
+    { id: "gold", name: "Championship Gold", cost: 400 },
+    { id: "velvet", name: "Midnight Velvet", cost: 500 },
+    { id: "ice", name: "Ice Frost", cost: 600 },
+    { id: "crimson", name: "Crimson Casino", cost: 750 }
+  ];
+  const TEAM_THEME_COST = 300;
+  const TEAM_THEME_IDS = Object.keys(RAW.teamColors || {}).filter(function (t) { return /^[A-Z]{2,3}$/.test(t); }).sort();
+  const BADGES = [
+    { id: "rookie", name: "ROOKIE", cost: 0 },
+    { id: "starter", name: "STARTER", cost: 300 },
+    { id: "probowler", name: "PRO BOWLER", cost: 750 },
+    { id: "allpro", name: "ALL-PRO", cost: 1500 },
+    { id: "hof", name: "HALL OF FAMER", cost: 3000 },
+    { id: "goat", name: "GOAT", cost: 5000 }
+  ];
+  function themeKey(id) { return "theme:" + id; }
+  function badgeKey(id) { return "badge:" + id; }
+  function isThemeId(id) { return CORE_THEMES.some(function (t) { return t.id === id; }) || (id.indexOf("team-") === 0 && TEAM_THEME_IDS.indexOf(id.slice(5)) >= 0); }
+  function isBadgeId(id) { return BADGES.some(function (b) { return b.id === id; }); }
+  function themeName(id) {
+    const core = CORE_THEMES.find(function (t) { return t.id === id; });
+    if (core) return core.name;
+    const ab = id.slice(5);
+    return (TEAM_NAMES[ab] || ab) + " Palette";
+  }
+
+  // Shop fields live in the same v6 state object; numeric fields coerced.
+  function loadShopState() {
+    const out = { bank: 0, owned: ["theme:classic", "badge:rookie"], theme: "classic", badge: "rookie" };
+    try {
+      const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!p || typeof p !== "object") return out;
+      out.bank = Math.max(0, Math.floor(safeNum(p.bank, 0)));
+      if (Array.isArray(p.owned)) p.owned.forEach(function (k) {
+        if (typeof k === "string" && out.owned.indexOf(k) < 0 && ((k.indexOf("theme:") === 0 && isThemeId(k.slice(6))) || (k.indexOf("badge:") === 0 && isBadgeId(k.slice(6))))) out.owned.push(k);
+      });
+      if (typeof p.theme === "string" && isThemeId(p.theme) && out.owned.indexOf(themeKey(p.theme)) >= 0) out.theme = p.theme;
+      if (typeof p.badge === "string" && isBadgeId(p.badge) && out.owned.indexOf(badgeKey(p.badge)) >= 0) out.badge = p.badge;
+    } catch (_) {}
+    return out;
+  }
+  const shop = loadShopState();
+  const _saveState = saveState;
+  saveState = function (st) {
+    st.bank = shop.bank; st.owned = shop.owned; st.theme = shop.theme; st.badge = shop.badge;
+    _saveState(st);
+  };
+
+  function badgeName(id) { const b = BADGES.find(function (x) { return x.id === id; }); return b ? b.name : "ROOKIE"; }
+
+  function applyCosmetics() {
+    document.documentElement.setAttribute("data-theme", shop.theme);
+    el.rankPill.textContent = badgeName(shop.badge);
+    el.rankPill.className = "rank-pill mono rank-" + shop.badge;
+    const bank = fmtNum(shop.bank);
+    el.shopBank.textContent = bank;
+    el.shopBalance.textContent = bank;
+  }
+
+  function awardPoints(n) {
+    n = Math.max(0, Math.floor(safeNum(n, 0)));
+    if (!n) return;
+    shop.bank += n;
+    saveState(persisted);
+    applyCosmetics();
+  }
+
+  function d21Points(ev) {
+    if (ev.bust) return 0;
+    if (ev.total === 21) return 300;
+    if (ev.total === 20) return 200;
+    if (ev.total === 19) return 150;
+    if (ev.total >= 17) return 100;
+    return 50;
+  }
+
+  let shopSection = "themes";
+  function shopMsg(text, bad) {
+    el.shopMsg.textContent = text || "";
+    el.shopMsg.classList.toggle("bad", !!bad);
+  }
+
+  function shopItem(opts) {
+    // opts: { kind: "theme"|"badge", id, name, cost, swatchClass, owned, equipped }
+    const card = document.createElement("div");
+    card.className = "shop-item" + (opts.equipped ? " equipped" : "");
+    card.dataset.kind = opts.kind; card.dataset.id = opts.id;
+    if (opts.kind === "theme") {
+      const sw = document.createElement("div");
+      sw.className = "shop-swatch " + opts.swatchClass;
+      const back = document.createElement("span"); back.className = "swatch-back"; back.textContent = "4&21";
+      sw.appendChild(back);
+      card.appendChild(sw);
+    } else {
+      const pill = document.createElement("span");
+      pill.className = "rank-pill mono rank-" + opts.id;
+      pill.textContent = opts.name;
+      const wrap = document.createElement("div"); wrap.className = "shop-badge-preview";
+      wrap.appendChild(pill);
+      card.appendChild(wrap);
+    }
+    const nm = document.createElement("div"); nm.className = "shop-name"; nm.textContent = opts.kind === "theme" ? opts.name : "";
+    if (opts.kind === "theme") card.appendChild(nm);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shop-btn mono";
+    btn.dataset.kind = opts.kind; btn.dataset.id = opts.id;
+    if (opts.equipped) { btn.textContent = "✓ EQUIPPED"; btn.disabled = true; btn.classList.add("is-equipped"); }
+    else if (opts.owned) { btn.textContent = "EQUIP"; btn.classList.add("is-owned"); }
+    else {
+      btn.textContent = "🔒 " + fmtNum(opts.cost) + " PTS";
+      btn.classList.add("is-locked");
+      if (shop.bank < opts.cost) btn.classList.add("cant-afford");
+    }
+    btn.addEventListener("click", function () { onShopAction(opts.kind, opts.id); });
+    card.appendChild(btn);
+    return card;
+  }
+
+  function renderShop() {
+    applyCosmetics();
+    el.shopTabThemes.classList.toggle("active", shopSection === "themes");
+    el.shopTabThemes.setAttribute("aria-selected", String(shopSection === "themes"));
+    el.shopTabBadges.classList.toggle("active", shopSection === "badges");
+    el.shopTabBadges.setAttribute("aria-selected", String(shopSection === "badges"));
+    el.shopThemes.classList.toggle("hidden", shopSection !== "themes");
+    el.shopBadges.classList.toggle("hidden", shopSection !== "badges");
+
+    el.shopCoreGrid.innerHTML = "";
+    CORE_THEMES.forEach(function (t) {
+      el.shopCoreGrid.appendChild(shopItem({ kind: "theme", id: t.id, name: t.name, cost: t.cost, swatchClass: "theme-" + t.id,
+        owned: shop.owned.indexOf(themeKey(t.id)) >= 0, equipped: shop.theme === t.id }));
+    });
+    el.shopTeamGrid.innerHTML = "";
+    TEAM_THEME_IDS.forEach(function (ab) {
+      const id = "team-" + ab;
+      el.shopTeamGrid.appendChild(shopItem({ kind: "theme", id: id, name: ab + " · " + (TEAM_NAMES[ab] || ab), cost: TEAM_THEME_COST, swatchClass: "theme-" + id,
+        owned: shop.owned.indexOf(themeKey(id)) >= 0, equipped: shop.theme === id }));
+    });
+    el.shopBadgeGrid.innerHTML = "";
+    BADGES.forEach(function (b) {
+      el.shopBadgeGrid.appendChild(shopItem({ kind: "badge", id: b.id, name: b.name, cost: b.cost,
+        owned: shop.owned.indexOf(badgeKey(b.id)) >= 0, equipped: shop.badge === b.id }));
+    });
+  }
+
+  function onShopAction(kind, id) {
+    const key = kind === "theme" ? themeKey(id) : badgeKey(id);
+    const name = kind === "theme" ? themeName(id) : badgeName(id);
+    if (shop.owned.indexOf(key) < 0) {
+      const cost = kind === "theme"
+        ? (id.indexOf("team-") === 0 ? TEAM_THEME_COST : (CORE_THEMES.find(function (t) { return t.id === id; }) || { cost: Infinity }).cost)
+        : (BADGES.find(function (b) { return b.id === id; }) || { cost: Infinity }).cost;
+      if (shop.bank < cost) { shopMsg("Need " + fmtNum(cost - shop.bank) + " more pts for " + name + ".", true); return; }
+      shop.bank -= cost;
+      shop.owned.push(key);
+      if (kind === "theme") shop.theme = id; else shop.badge = id;
+      shopMsg("Unlocked & equipped " + name + "!");
+      Sound.play("win");
+    } else {
+      if (kind === "theme") shop.theme = id; else shop.badge = id;
+      shopMsg("Equipped " + name + ".");
+      Sound.play("deal");
+    }
+    saveState(persisted);
+    renderShop();
+  }
+
+  function openShop() { shopMsg(""); renderShop(); el.shopModal.classList.remove("hidden"); }
+  function closeShop() { el.shopModal.classList.add("hidden"); }
+
   // ---------- Events ----------
-  el.btnDaily.addEventListener("click", function () { startMode("daily"); });
-  el.btnEndless.addEventListener("click", function () { startMode("endless"); });
+  el.btnTabDaily.addEventListener("click", function () { showTab("daily"); });
+  el.btnTabBj.addEventListener("click", function () { showTab("bj"); });
+  el.btnD21Bj.addEventListener("click", function () { showTab("bj"); });
+  el.btnD21Share.addEventListener("click", shareDaily);
   el.btnHit.addEventListener("click", function () { openScoutPicker("hit"); });
   el.btnStand.addEventListener("click", onStand);
   el.btnDouble.addEventListener("click", function () { openScoutPicker("double"); });
   el.btnCancelScout.addEventListener("click", cancelScoutPicker);
   el.btnNextHand.addEventListener("click", onNextHand);
-  el.btnShare.addEventListener("click", copyShare);
-  el.btnPlayEndless.addEventListener("click", function () { startMode("endless"); });
   el.btnHelp.addEventListener("click", openHelp);
+  el.btnShop.addEventListener("click", openShop);
+  el.btnCloseShop.addEventListener("click", closeShop);
+  el.shopModal.addEventListener("click", function (e) { if (e.target === el.shopModal) closeShop(); });
+  el.shopTabThemes.addEventListener("click", function () { shopSection = "themes"; shopMsg(""); renderShop(); });
+  el.shopTabBadges.addEventListener("click", function () { shopSection = "badges"; shopMsg(""); renderShop(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeShop(); });
   el.btnCloseHelp.addEventListener("click", closeHelp);
   el.btnStartPlaying.addEventListener("click", closeHelp);
   el.helpModal.addEventListener("click", function (e) { if (e.target === el.helpModal) closeHelp(); });
@@ -899,24 +1185,24 @@
     syncSettingsUI();
     if (session && session.hand && !session.finished) renderMetersAndControls();
   });
-  el.catFilterBar.querySelectorAll(".filter-chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      endlessCatFilter = chip.getAttribute("data-cat") || "all";
-      el.catFilterBar.querySelectorAll(".filter-chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
-      if (session && session.mode === "endless" && DATASET_READY) { session.handIdx += 1; initHand(); }
-    });
-  });
 
-  el.footerCount.textContent = DATASET_READY ? TOTAL_ENTRIES + " VERIFIED NFL STAT CARDS" : "VERIFIED NFL DATA";
+  el.footerCount.textContent = DATASET_READY ? TOTAL_ENTRIES + " VERIFIED ERA-BALANCED 2–11 CARDS · ALL 32 TEAMS · 5 MIXED STATS" : "VERIFIED NFL DATA";
 
   ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
     window.addEventListener(ev, function () { soundUnlocked = true; }, { once: true, capture: true });
   });
 
   syncSettingsUI();
-  startMode("daily");
+  applyCosmetics();
+  renderDaily();
+  showTab("daily");
   if (!persisted.seenHelp) openHelp();
 
   // Exposed for local test harness only (no network use)
-  window.__FAG_V4__ = { categories: CATEGORIES, ready: DATASET_READY };
+  window.__F421_V6__ = {
+    dailyPuzzle: dailyPuzzle, perfectCombos: perfectCombos,
+    shoeCards: SHOE_CARDS, teams: Object.keys(SHOE_TEAMS).length, ready: DATASET_READY,
+    mulberry32: mulberry32, hashString: hashString, buildShoe: buildShoe, drawTop: drawTop,
+    dealHandFromShoe: dealHandFromShoe, shoeRemaining: shoeRemaining, TARGET: TARGET
+  };
 })();
