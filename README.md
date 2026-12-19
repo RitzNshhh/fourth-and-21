@@ -50,7 +50,7 @@ Real Blackjack to 21 against the Defense with the mixed-stat deck.
 
 ## 🎰 Daily Bonus Spin
 
-- One free spin per day. It opens automatically after you close How to Play if today's spin is unused, and a **🎰 SPIN** button in the Blackjack status line and the Shop header opens it too. Closing it with **LATER** keeps today's spin available.
+- One free spin per day. On a very first visit, How to Play opens, and closing it opens today's spin if it is unused. On later visits, today's spin opens on page load if it is still unused; once used, nothing opens. The **🎰 SPIN** button in the Blackjack status line and the Shop header opens it too. Closing it with **LATER** keeps today's spin available.
 - Three reels spin and stop left to right. Prizes are Chips only: +100, +150, +250, +400, +500, or a rare **+1,000 🪙 JACKPOT**. It never awards 🏆 Trophies.
 
 ### Fair deck

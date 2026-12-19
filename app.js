@@ -131,7 +131,7 @@
     const def = {
       d21Streak: 0, d21LastDate: null, d21Results: {}, d21Progress: {},
       bjStreak: 0, bjBestStreak: 0, bjPts: 0,
-      hardMode: false, soundOn: true, seenHelp: false,
+      hardMode: false, soundOn: true, seenHelp: false, seenTutorial: false,
       lastBet: 50, bestChips: 0, bankrollMigrated: false, pendingBet: 0, lastDailySpinDate: null
     };
     try {
@@ -169,6 +169,8 @@
         hardMode: !!p.hardMode,
         soundOn: p.soundOn !== false,
         seenHelp: !!p.seenHelp,
+        // seenTutorial: new flag; existing players who already dismissed How to Play (seenHelp) count as seen.
+        seenTutorial: p.seenTutorial === true || !!p.seenHelp,
         lastBet: Math.max(1, Math.floor(safeNum(p.lastBet, 50))),
         bestChips: Math.max(0, Math.floor(safeNum(p.bestChips, 0))),
         bankrollMigrated: p.bankrollMigrated === true,
@@ -888,10 +890,16 @@
   }
 
   function openHelp() { el.helpModal.classList.remove("hidden"); }
+  let firstVisitTutorial = false; // true only while the very first auto-shown How to Play is open
   function closeHelp() {
     el.helpModal.classList.add("hidden");
-    if (!persisted.seenHelp) { persisted.seenHelp = true; saveState(persisted); }
-    if (!spinClaimedToday()) openSpin();
+    const wasFirst = firstVisitTutorial;
+    firstVisitTutorial = false;
+    if (!persisted.seenTutorial || !persisted.seenHelp) {
+      persisted.seenTutorial = true; persisted.seenHelp = true; saveState(persisted);
+    }
+    // Only closing the first-visit tutorial flows straight into today's Daily Bonus Spin.
+    if (wasFirst && !spinClaimedToday()) openSpin();
   }
 
 
@@ -1396,7 +1404,6 @@
   updateSpinPills();
   renderDaily();
   showTab("daily");
-  if (!persisted.seenHelp) openHelp();
 
 
   // ---------- Daily Bonus Spin (1 free spin per local day, Chips only, never Trophies) ----------
@@ -1489,6 +1496,15 @@
     el.btnSpinLater.classList.remove("hidden");
     el.btnCloseSpin.classList.remove("hidden");
     renderSpinModal();
+  }
+
+  // Auto-popup flow (runs after the spin state above is initialized):
+  // first visit -> How to Play (closing it opens today's spin); returning visit -> today's spin if unclaimed.
+  if (!persisted.seenTutorial) {
+    firstVisitTutorial = true;
+    openHelp(); // very first visit only
+  } else if (!spinClaimedToday()) {
+    openSpin(); // returning visit, today's spin still unclaimed
   }
 
   // Exposed for local test harness only (no network use)

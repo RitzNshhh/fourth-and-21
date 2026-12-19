@@ -1259,3 +1259,38 @@ html, body { height: 100%; overflow: hidden; }
 /* Let the tab content scroll inside <main> when the result + bet bar don't fit (e.g. after a Blackjack hand at 375px) */
 .game-main > * { flex-shrink: 0; }
 .felt-table, .daily-view { min-height: min-content; }
+
+/* ===== v7.1: deliberate 2-row mobile header =====
+   Row 1: brand (logo + rank) left, Shop + Sound + ? right, equal outer padding.
+   Row 2: mode tabs (+ Hard toggle on Blackjack) centered across the full width.
+   Desktop (>560px) keeps the single-row layout via display: contents. */
+.mode-group { display: contents; }
+@media (max-width: 560px) {
+  .top-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "brand shop sound help"
+      "modes modes modes modes";
+    align-items: center;
+    justify-content: stretch;
+    column-gap: 4px;
+    row-gap: 6px;
+    padding: 0;
+  }
+  .brand-cluster { grid-area: brand; justify-self: start; align-self: center; }
+  .top-controls { display: contents; }
+  #btn-shop { grid-area: shop; justify-self: end; }
+  #btn-sound { grid-area: sound; }
+  #btn-help { grid-area: help; }
+  .mode-group {
+    grid-area: modes;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  .top-bar #btn-shop, .top-bar #btn-sound, .top-bar #btn-help { align-self: center; }
+}
