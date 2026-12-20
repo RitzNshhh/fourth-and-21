@@ -1498,6 +1498,400 @@
     renderSpinModal();
   }
 
+  // ---------- Cross-browser progress sync ----------
+  // SYNC_API_URL stays empty until the free Cloudflare Worker is deployed.
+  // Empty  -> manual Transfer Link (#save=...) + Save Code, no backend, $0.
+  // Set    -> automatic multi-user cloud sync keyed by a private high-entropy Sync ID.
+  // Either way the game always keeps working from localStorage (fail open).
+  const SYNC_API_URL = "";
+  const SYNC_ID_KEY = "f421_v6_sync_id";
+  const SYNC_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  const SYNC_ID_RE = /^F421-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/;
+  const SYNC_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const SYNC_MAX_CHARS = 16000;
+  const SYNC_DEBOUNCE_MS = 5000;
+  const CLOUD_ON = /^https:\/\/[a-z0-9.-]+$/i.test(SYNC_API_URL);
+
+  // Last-change time, kept outside the game state. Only real saves after startup move it,
+  // so simply opening the game never makes an untouched browser look "newer".
+  let syncSavedAt = 0;
+  try {
+    const rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    syncSavedAt = rawSaved && typeof rawSaved === "object" ? Math.max(0, Math.floor(safeNum(rawSaved.savedAt, 0))) : 0;
+  } catch (_) {}
+  let syncBootDone = false;
+  let syncApplying = false;
+  let syncId = null;
+  let syncPushTimer = null;
+  let syncPushDirty = false;
+  let syncLastPushed = "";
+  let syncPullBusy = false;
+
+  function syncSnapshot() {
+    const s = {};
+    Object.keys(persisted).forEach(function (k) { if (k !== "savedAt" && k !== "pendingBet" && k !== "bank") s[k] = persisted[k]; });
+    s.chips = shop.chips; s.trophies = shop.trophies; s.owned = shop.owned.slice(); s.theme = shop.theme; s.badge = shop.badge;
+    s.savedAt = syncSavedAt;
+    return s;
+  }
+
+  function syncValidPicks(arr) {
+    if (!Array.isArray(arr)) return null;
+    const out = [];
+    arr.forEach(function (x) { const n = Number(x); if (Number.isInteger(n) && n >= 0 && n < DAILY_CARDS && out.indexOf(n) < 0) out.push(n); });
+    return out.slice(0, DAILY_PICKS);
+  }
+  function syncDate(v) { return typeof v === "string" && SYNC_DATE_RE.test(v) ? v : null; }
+  function syncInt(v, fallback, min) { const n = Number(v); return Number.isFinite(n) ? Math.max(min, Math.floor(n)) : fallback; }
+
+  // Validate + coerce any imported/downloaded state. Returns null if it is not a save.
+  function syncClean(p) {
+    if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+    const results = {}, progress = {};
+    if (p.d21Results && typeof p.d21Results === "object" && !Array.isArray(p.d21Results)) {
+      Object.keys(p.d21Results).forEach(function (k) {
+        if (!SYNC_DATE_RE.test(k)) return;
+        const e = p.d21Results[k];
+        const pk = e && syncValidPicks(e.picks);
+        if (pk && pk.length) results[k] = { picks: pk };
+      });
+    }
+    if (p.d21Progress && typeof p.d21Progress === "object" && !Array.isArray(p.d21Progress)) {
+      Object.keys(p.d21Progress).forEach(function (k) {
+        if (!SYNC_DATE_RE.test(k) || results[k]) return;
+        const pk = syncValidPicks(p.d21Progress[k]);
+        if (pk) progress[k] = pk;
+      });
+    }
+    const owned = ["theme:classic", "badge:rookie"];
+    if (Array.isArray(p.owned)) p.owned.forEach(function (k) {
+      if (typeof k === "string" && owned.indexOf(k) < 0 && ((k.indexOf("theme:") === 0 && isThemeId(k.slice(6))) || (k.indexOf("badge:") === 0 && isBadgeId(k.slice(6))))) owned.push(k);
+    });
+    const legacyBank = syncInt(p.bank, 0, 0);
+    return {
+      d21Streak: syncInt(p.d21Streak, 0, 0),
+      d21LastDate: syncDate(p.d21LastDate),
+      d21Results: results, d21Progress: progress,
+      bjStreak: syncInt(p.bjStreak, 0, 0),
+      bjBestStreak: syncInt(p.bjBestStreak, 0, 0),
+      bjPts: Math.floor(safeNum(p.bjPts, 0)),
+      hardMode: p.hardMode === true,
+      soundOn: p.soundOn !== false,
+      seenHelp: p.seenHelp === true,
+      seenTutorial: p.seenTutorial === true || p.seenHelp === true,
+      lastBet: syncInt(p.lastBet, 50, 1),
+      bestChips: syncInt(p.bestChips, 0, 0),
+      bankrollMigrated: p.bankrollMigrated === true,
+      lastDailySpinDate: syncDate(p.lastDailySpinDate),
+      chips: p.chips === undefined || p.chips === null ? (p.bank === undefined ? START_BANKROLL : legacyBank) : syncInt(p.chips, legacyBank, 0),
+      trophies: syncInt(p.trophies, 0, 0),
+      owned: owned,
+      theme: typeof p.theme === "string" && isThemeId(p.theme) && owned.indexOf(themeKey(p.theme)) >= 0 ? p.theme : "classic",
+      badge: typeof p.badge === "string" && isBadgeId(p.badge) && owned.indexOf(badgeKey(p.badge)) >= 0 ? p.badge : "rookie",
+      savedAt: syncInt(p.savedAt, 0, 0)
+    };
+  }
+
+  function syncIsFresh(s) {
+    return Object.keys(s.d21Results).length === 0 && !s.d21LastDate && s.owned.length <= 2 &&
+      s.trophies === 0 && s.chips === START_BANKROLL && s.bjBestStreak === 0 && !s.lastDailySpinDate;
+  }
+  function laterDate(a, b) { if (!a) return b || null; if (!b) return a; return a >= b ? a : b; }
+
+  // Merge imported progress into this browser's progress.
+  // Collections are unioned, records take the max, and spendable balances + equipped cosmetics
+  // come from the side that changed last (or from the played side if this one is untouched).
+  function syncMerge(localRaw, incomingRaw) {
+    const L = syncClean(localRaw), I = syncClean(incomingRaw);
+    if (!I) return null;
+    if (!L) return I;
+    // Decide "untouched browser" BEFORE unioning, and deep-copy so merging never mutates live state.
+    const freshL = syncIsFresh(L), freshI = syncIsFresh(I);
+    const out = JSON.parse(JSON.stringify(L));
+    Object.keys(I.d21Results).forEach(function (k) { if (!out.d21Results[k]) out.d21Results[k] = I.d21Results[k]; });
+    Object.keys(I.d21Progress).forEach(function (k) { if (!out.d21Progress[k] && !out.d21Results[k]) out.d21Progress[k] = I.d21Progress[k]; });
+    const owned = L.owned.slice();
+    I.owned.forEach(function (k) { if (owned.indexOf(k) < 0) owned.push(k); });
+    out.owned = owned;
+    out.bestChips = Math.max(L.bestChips, I.bestChips);
+    out.bjBestStreak = Math.max(L.bjBestStreak, I.bjBestStreak);
+    out.seenHelp = L.seenHelp || I.seenHelp;
+    out.seenTutorial = L.seenTutorial || I.seenTutorial;
+    out.bankrollMigrated = L.bankrollMigrated || I.bankrollMigrated;
+    out.lastDailySpinDate = laterDate(L.lastDailySpinDate, I.lastDailySpinDate);
+    // Daily streak follows whichever side played Daily 21 most recently.
+    if (I.d21LastDate && (!L.d21LastDate || I.d21LastDate > L.d21LastDate)) { out.d21LastDate = I.d21LastDate; out.d21Streak = I.d21Streak; }
+    else if (I.d21LastDate && I.d21LastDate === L.d21LastDate) out.d21Streak = Math.max(L.d21Streak, I.d21Streak);
+    let useIncoming;
+    if (freshL && !freshI) useIncoming = true;
+    else if (freshI && !freshL) useIncoming = false;
+    else useIncoming = I.savedAt > L.savedAt;
+    if (useIncoming) {
+      out.chips = I.chips; out.trophies = I.trophies; out.theme = I.theme; out.badge = I.badge;
+      out.bjStreak = I.bjStreak; out.bjPts = I.bjPts; out.lastBet = I.lastBet;
+      out.hardMode = I.hardMode; out.soundOn = I.soundOn;
+    }
+    if (out.owned.indexOf(themeKey(out.theme)) < 0) out.theme = "classic";
+    if (out.owned.indexOf(badgeKey(out.badge)) < 0) out.badge = "rookie";
+    out.savedAt = Math.max(L.savedAt, I.savedAt);
+    return out;
+  }
+
+  function syncApply(merged) {
+    if (!merged) return false;
+    syncApplying = true;
+    try {
+      ["d21Streak", "d21LastDate", "d21Results", "d21Progress", "bjStreak", "bjBestStreak", "bjPts", "hardMode", "soundOn",
+        "seenHelp", "seenTutorial", "lastBet", "bestChips", "bankrollMigrated", "lastDailySpinDate"].forEach(function (k) { persisted[k] = merged[k]; });
+      // A hand in progress keeps its own wager; never import another browser's pending bet.
+      shop.chips = merged.chips; shop.trophies = merged.trophies; shop.owned = merged.owned.slice();
+      shop.theme = merged.theme; shop.badge = merged.badge;
+      hardMode = !!persisted.hardMode; soundOn = persisted.soundOn !== false;
+      syncSavedAt = merged.savedAt;
+      persisted.savedAt = syncSavedAt;
+      saveState(persisted);
+    } finally { syncApplying = false; }
+    d21 = null;
+    try { syncSettingsUI(); } catch (_) {}
+    applyCosmetics();
+    updateStreakChip();
+    try { updateSpinPills(); } catch (_) {}
+    if (currentTab === "daily") renderDaily();
+    if (session && session.betting) { try { renderBetBar(); } catch (_) {} }
+    if (!el.shopModal.classList.contains("hidden")) renderShop();
+    return true;
+  }
+
+  // Compact URL-safe code: "1" + base64url(JSON). Accepts a bare code or a full Transfer Link.
+  function syncB64Encode(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function syncB64Decode(b64) {
+    let s = b64.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  // The exported copy counts as changed now, so it wins over an older copy in the other browser.
+  function syncExportCode() { const s = syncSnapshot(); s.savedAt = Math.max(syncSavedAt, Date.now()); return "1" + syncB64Encode(JSON.stringify(s)); }
+  function syncTransferLink() { return LIVE_URL + "#save=" + syncExportCode(); }
+  function syncDecodeCode(input) {
+    let s = String(input || "").trim();
+    const h = s.indexOf("#save=");
+    if (h >= 0) s = s.slice(h + 6);
+    s = s.replace(/\s+/g, "");
+    if (!s || s.length > SYNC_MAX_CHARS || s.charAt(0) !== "1") return null;
+    try { return syncClean(JSON.parse(syncB64Decode(s.slice(1)))); } catch (_) { return null; }
+  }
+
+  function syncNormalizeId(input) {
+    let s = String(input || "").trim().toUpperCase();
+    const h = s.indexOf("#SYNC=");
+    if (h >= 0) s = s.slice(h + 6);
+    s = s.replace(/\s+/g, "");
+    if (SYNC_ID_RE.test(s)) return s;
+    const bare = s.replace(/-/g, "");
+    if (/^[0-9A-HJKMNP-TV-Z]{20}$/.test(bare)) {
+      s = "F421-" + bare.slice(0, 5) + "-" + bare.slice(5, 10) + "-" + bare.slice(10, 15) + "-" + bare.slice(15, 20);
+      if (SYNC_ID_RE.test(s)) return s;
+    }
+    return null;
+  }
+  function syncNewId() {
+    const bytes = new Uint8Array(20);
+    crypto.getRandomValues(bytes);
+    let s = "";
+    for (let i = 0; i < 20; i++) s += SYNC_ALPHABET[bytes[i] & 31];
+    return "F421-" + s.slice(0, 5) + "-" + s.slice(5, 10) + "-" + s.slice(10, 15) + "-" + s.slice(15, 20);
+  }
+  function syncLoadId(create) {
+    try {
+      const v = syncNormalizeId(localStorage.getItem(SYNC_ID_KEY) || "");
+      if (v) return v;
+      if (!create) return null;
+      const id = syncNewId();
+      localStorage.setItem(SYNC_ID_KEY, id);
+      return id;
+    } catch (_) { return null; }
+  }
+
+  function syncStatus(msg, bad) {
+    const n = document.getElementById("sync-status");
+    if (!n) return;
+    n.textContent = msg || "";
+    n.classList.toggle("bad", !!bad);
+  }
+
+  // ----- Cloud (only when SYNC_API_URL is set) -----
+  function syncApi(path) { return SYNC_API_URL.replace(/\/+$/, "") + path; }
+  async function syncPull() {
+    if (!CLOUD_ON || !syncId || syncPullBusy) return;
+    syncPullBusy = true;
+    try {
+      const res = await fetch(syncApi("/api/v1/save/" + encodeURIComponent(syncId)), { method: "GET", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+      if (res.status === 404) { syncPushDirty = true; syncSchedulePush(0); return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.state === null) { syncPushDirty = true; syncSchedulePush(0); return; }
+      const remote = data && syncClean(data.state);
+      if (!remote) return;
+      syncLastPushed = JSON.stringify(remote);
+      const before = JSON.stringify(syncSnapshot());
+      const merged = syncMerge(syncSnapshot(), remote);
+      if (merged && JSON.stringify(merged) !== before) syncApply(merged);
+      const after = syncSnapshot();
+      if (JSON.stringify(Object.assign({}, after, { savedAt: 0 })) !== JSON.stringify(Object.assign({}, remote, { savedAt: 0 }))) { syncPushDirty = true; syncSchedulePush(); }
+    } catch (_) { /* offline or blocked: keep playing from localStorage */ }
+    finally { syncPullBusy = false; }
+  }
+  async function syncPush(useBeacon) {
+    if (!CLOUD_ON || !syncId) return;
+    syncPushDirty = false;
+    const snap = syncSnapshot();
+    const body = JSON.stringify({ state: snap });
+    try {
+      const res = await fetch(syncApi("/api/v1/save/" + encodeURIComponent(syncId)), {
+        method: "PUT", body: body, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!useBeacon,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" }
+      });
+      if (res.ok) syncLastPushed = body;
+      else if (res.status === 429) { syncPushDirty = true; syncSchedulePush(4000); }
+    } catch (_) { syncPushDirty = true; /* fail open: localStorage already has the save */ }
+  }
+  function syncSchedulePush(delay) {
+    if (!CLOUD_ON || !syncId) return;
+    if (syncPushTimer) clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(function () { syncPushTimer = null; syncPush(false); }, delay === undefined ? SYNC_DEBOUNCE_MS : delay);
+  }
+  function syncFlush() {
+    if (!CLOUD_ON || !syncId) return;
+    if (syncPushTimer) { clearTimeout(syncPushTimer); syncPushTimer = null; }
+    if (syncPushDirty) syncPush(true);
+  }
+  async function syncLink(id) {
+    if (!CLOUD_ON) return false;
+    const norm = syncNormalizeId(id);
+    if (!norm) { syncStatus("That Sync Code doesn't look right.", true); return false; }
+    syncId = norm;
+    try { localStorage.setItem(SYNC_ID_KEY, norm); } catch (_) {}
+    syncStatus("Linking…");
+    await syncPull();
+    syncRenderPanel();
+    syncStatus("Browser linked. Progress now syncs automatically.");
+    return true;
+  }
+
+  // Stamp real changes and queue a cloud push.
+  const _syncSaveState = saveState;
+  saveState = function (st) {
+    if (syncBootDone && !syncApplying) { syncSavedAt = Date.now(); st.savedAt = syncSavedAt; }
+    else if (syncSavedAt) st.savedAt = syncSavedAt;
+    _syncSaveState(st);
+    if (syncBootDone && !syncApplying && CLOUD_ON && syncId) { syncPushDirty = true; syncSchedulePush(); }
+  };
+
+  function syncRenderPanel() {
+    const linkBtn = document.getElementById("btn-sync-link");
+    const codeBtn = document.getElementById("btn-sync-code");
+    const label = document.getElementById("sync-label");
+    const importBtn = document.getElementById("btn-sync-import");
+    const note = document.getElementById("sync-note");
+    const idLine = document.getElementById("sync-id-line");
+    if (!linkBtn) return;
+    if (CLOUD_ON) {
+      linkBtn.textContent = "COPY SYNC LINK";
+      codeBtn.textContent = "COPY SYNC CODE";
+      label.textContent = "LINK THIS BROWSER";
+      importBtn.textContent = "LINK";
+      note.textContent = "Progress syncs automatically across browsers linked with the same Sync Code. Open your Sync Link in the other browser once, or paste the code below.";
+      if (idLine) { idLine.textContent = syncId ? "SYNC CODE: " + syncId : ""; idLine.classList.remove("hidden"); }
+    } else {
+      linkBtn.textContent = "COPY TRANSFER LINK";
+      codeBtn.textContent = "COPY SAVE CODE";
+      label.textContent = "IMPORT SAVE CODE";
+      importBtn.textContent = "IMPORT";
+      note.textContent = "Move your Daily 21 results, streaks, Chips, Trophies and shop unlocks to another browser, like Safari from the X app. Progress is merged, never erased.";
+      if (idLine) idLine.classList.add("hidden");
+    }
+  }
+
+  function syncWirePanel() {
+    const linkBtn = document.getElementById("btn-sync-link");
+    const codeBtn = document.getElementById("btn-sync-code");
+    const importBtn = document.getElementById("btn-sync-import");
+    const input = document.getElementById("sync-input");
+    if (!linkBtn || !codeBtn || !importBtn || !input) return;
+    linkBtn.addEventListener("click", async function () {
+      const text = CLOUD_ON ? (syncId ? LIVE_URL + "#sync=" + syncId : "") : syncTransferLink();
+      const ok = text ? await copyText(text) : false;
+      syncStatus(ok ? (CLOUD_ON ? "Sync Link copied. Open it in your other browser." : "Transfer Link copied. Open it in your other browser.") : "Couldn't copy. Use the code instead.", !ok);
+    });
+    codeBtn.addEventListener("click", async function () {
+      const text = CLOUD_ON ? (syncId || "") : syncExportCode();
+      const ok = text ? await copyText(text) : false;
+      syncStatus(ok ? (CLOUD_ON ? "Sync Code copied." : "Save Code copied. Paste it under Import in your other browser.") : "Couldn't copy.", !ok);
+    });
+    async function doImport() {
+      const val = input.value;
+      if (!String(val || "").trim()) { syncStatus("Paste a code first.", true); return; }
+      if (CLOUD_ON) { if (await syncLink(val)) input.value = ""; return; }
+      const incoming = syncDecodeCode(val);
+      if (!incoming) { syncStatus("That Save Code doesn't look right.", true); return; }
+      syncApply(syncMerge(syncSnapshot(), incoming));
+      input.value = "";
+      syncStatus("Progress imported and merged.");
+    }
+    importBtn.addEventListener("click", doImport);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doImport(); } });
+  }
+
+  function syncClearHash() {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
+  }
+
+  function syncHandleHash() {
+    const hash = String(location.hash || "");
+    if (hash.indexOf("#save=") === 0) {
+      const incoming = syncDecodeCode(hash.slice(6));
+      syncClearHash();
+      if (incoming) { syncApply(syncMerge(syncSnapshot(), incoming)); openHelp(); syncStatus("Progress imported and merged."); }
+      else { openHelp(); syncStatus("That Transfer Link isn't valid.", true); }
+      return;
+    }
+    if (hash.indexOf("#sync=") === 0) {
+      const id = syncNormalizeId(hash.slice(6));
+      syncClearHash();
+      if (!CLOUD_ON) return;
+      if (id) { openHelp(); syncLink(id); }
+      else { openHelp(); syncStatus("That Sync Link isn't valid.", true); }
+    }
+  }
+
+  if (CLOUD_ON) syncId = syncLoadId(true);
+  syncWirePanel();
+  syncRenderPanel();
+  syncBootDone = true;
+  syncHandleHash();
+  // A Transfer/Sync Link opened while the game is already loaded only changes the hash (no reload).
+  window.addEventListener("hashchange", function () { syncHandleHash(); });
+  if (CLOUD_ON && syncId) {
+    syncPull();
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") syncFlush();
+      else syncPull();
+    });
+    window.addEventListener("pagehide", syncFlush);
+    window.addEventListener("focus", function () { syncPull(); });
+  }
+
+  // Exposed for local test harness only.
+  window.__F421_SYNC__ = { exportCode: syncExportCode, transferLink: syncTransferLink, decode: syncDecodeCode, merge: syncMerge, cloudOn: CLOUD_ON, snapshot: syncSnapshot };
+
   // Auto-popup flow (runs after the spin state above is initialized):
   // first visit -> How to Play (closing it opens today's spin); returning visit -> today's spin if unclaimed.
   if (!persisted.seenTutorial) {
