@@ -1328,3 +1328,17 @@ html, body { height: 100vh; height: 100dvh; overflow: hidden; }
   .scout-btn { padding: 6px 8px 6px; gap: 3px; }
   .d21-felt { padding: 8px; gap: 6px; }
 }
+
+
+/* Cross-browser progress sync (inside the How to Play modal only; main screens unchanged) */
+.sync-box { margin-top: 14px; padding: 10px 12px 8px; border: 1px solid var(--border-subtle); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.sync-title { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.06em; color: var(--accent-firstdown); }
+.sync-note { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
+.sync-id-line { margin: 0 0 8px; font-size: 11px; letter-spacing: 0.04em; word-break: break-all; }
+.sync-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.sync-btn { min-height: 30px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--surface-card); color: var(--text-primary); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; }
+.sync-label { display: block; margin: 0 0 4px; font-size: 10px; letter-spacing: 0.08em; color: var(--text-muted); }
+.sync-import { display: flex; gap: 6px; }
+.sync-input { flex: 1 1 auto; min-width: 0; min-height: 30px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border-subtle); background: rgba(0, 0, 0, 0.25); color: var(--text-primary); font-size: 12px; }
+.sync-status { margin: 6px 0 0; min-height: 14px; font-size: 11px; color: var(--accent-firstdown); }
+.sync-status.bad { color: #ff7b7b; }

@@ -106,3 +106,16 @@ Sources: nflverse regular-season player stats and game results (1999–2025), an
 ## Credits
 
 Built by [@RitzNshhh](https://x.com/RitzNshhh) · Follow on X.
+
+## Sync Progress Across Browsers
+
+Open **? How to Play** and use **Sync Progress** at the bottom.
+
+- **Copy Transfer Link**: open the copied link in the other browser (for example Safari instead of the X app browser). Progress is imported and merged automatically.
+- **Copy Save Code** + **Import Save Code**: paste the code in the other browser instead of using the link.
+- Merging keeps Daily 21 results from both browsers, keeps every unlocked theme and badge, and keeps the best streaks and best bankroll. Progress is never erased by an import.
+- Everything stays on the device: the Transfer Link carries the save in the part of the URL after `#`, which browsers never send to a server.
+
+### Optional automatic cloud sync (not active yet)
+
+The `worker/` folder and `.github/workflows/deploy-sync-worker.yml` (only on the default branch) hold a free Cloudflare Worker + D1 backend for automatic sync across browsers. It stays off while `SYNC_API_URL` in `app.js` is empty. To turn it on: deploy the Worker with the workflow, set `SYNC_API_URL` to the Worker URL, and add `connect-src 'self' https://<worker>.workers.dev;` to the Content-Security-Policy in `index.html`.

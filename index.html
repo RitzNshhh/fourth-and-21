@@ -250,6 +250,21 @@
           <li><strong>🎨 SHOP:</strong> 🪙 Chips buy themes · 🏆 Daily Trophies buy rank badges.</li>
         </ul>
         <button id="btn-start-playing" class="btn-next-wide" type="button">LET'S GO 🃏</button>
+        <section id="sync-box" class="sync-box" aria-labelledby="sync-title">
+          <h3 id="sync-title" class="sync-title mono">🔄 SYNC PROGRESS</h3>
+          <p id="sync-note" class="sync-note"></p>
+          <p id="sync-id-line" class="sync-id-line mono hidden"></p>
+          <div class="sync-actions">
+            <button id="btn-sync-link" class="sync-btn mono" type="button">COPY TRANSFER LINK</button>
+            <button id="btn-sync-code" class="sync-btn mono" type="button">COPY SAVE CODE</button>
+          </div>
+          <label id="sync-label" class="sync-label mono" for="sync-input">IMPORT SAVE CODE</label>
+          <div class="sync-import">
+            <input id="sync-input" class="sync-input mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <button id="btn-sync-import" class="sync-btn mono" type="button">IMPORT</button>
+          </div>
+          <p id="sync-status" class="sync-status mono" aria-live="polite"></p>
+        </section>
       </div>
     </div>
   </div>
